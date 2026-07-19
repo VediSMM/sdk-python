@@ -206,6 +206,32 @@ def test_injected_sync_client_is_not_closed() -> None:
     http_client.close()
 
 
+def test_sync_multipart_upload_streaming_download_and_body_limit() -> None:
+    calls = 0
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
+            assert b"tiny.png" in request.content
+            return httpx.Response(201, json={"data": {"id": 9}})
+        return httpx.Response(200, content=b"abc", headers={"content-type": "image/png"})
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
+        sdk = VediSMM(access_token="token", client=http_client)
+        sdk.call("uploadMedia", files={"file": ("tiny.png", b"x", "image/png")})
+        with sdk.stream("getMediaContent", path={"id": 9}) as streamed:
+            assert b"".join(streamed.iter_bytes()) == b"abc"
+        assert streamed.is_closed
+
+    with httpx.Client(
+        transport=httpx.MockTransport(lambda _request: httpx.Response(200, json={"data": "large"}))
+    ) as http_client:
+        with pytest.raises(DecodeError, match="configured limit"):
+            VediSMM(client=http_client, max_response_bytes=2).call("ping")
+
+
 @pytest.mark.asyncio
 async def test_async_client_has_equivalent_auth_retry_and_error_semantics() -> None:
     calls: list[httpx.Request] = []
@@ -252,3 +278,15 @@ async def test_async_native_cancellation_propagates() -> None:
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
+
+
+@pytest.mark.asyncio
+async def test_async_streaming_download() -> None:
+    async def handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, content=b"abc", headers={"content-type": "image/png"})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as http_client:
+        sdk = AsyncVediSMM(access_token="token", client=http_client)
+        async with sdk.stream("getMediaContent", path={"id": 9}) as streamed:
+            chunks = [chunk async for chunk in streamed.aiter_bytes()]
+            assert b"".join(chunks) == b"abc"

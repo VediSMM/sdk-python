@@ -6,11 +6,13 @@ import json as json_module
 import random as random_module
 import re
 import time
-from collections.abc import Awaitable, Mapping, Sequence
+from collections.abc import AsyncIterator, Awaitable, Iterator, Mapping, Sequence
+from contextlib import asynccontextmanager, contextmanager
 from email.utils import parsedate_to_datetime
 from typing import (
     Any,
     Callable,
+    TypeVar,
     Union,
 )
 from urllib.parse import quote, urlencode, urlsplit, urlunsplit
@@ -45,6 +47,8 @@ TokenProvider = Union[str, Callable[[], str]]
 AsyncTokenProvider = Union[str, Callable[[], Union[str, Awaitable[str]]]]
 Sleep = Callable[[float], None]
 AsyncSleep = Callable[[float], Awaitable[None]]
+_SyncClientT = TypeVar("_SyncClientT", bound="VediSMMClient")
+_AsyncClientT = TypeVar("_AsyncClientT", bound="AsyncVediSMMClient")
 
 
 def _positive(name: str, value: int | float, *, allow_zero: bool = False) -> float:
@@ -226,7 +230,45 @@ def _decode(
     )
 
 
-class VediSMM:
+def _bounded_sync(response: httpx.Response, limit: int) -> bytes:
+    chunks = []
+    size = 0
+    for chunk in response.iter_bytes():
+        size += len(chunk)
+        if size > limit:
+            raise DecodeError(
+                f"response exceeds configured limit of {limit} bytes",
+                request_id=response.headers.get("request-id"),
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+async def _bounded_async(response: httpx.Response, limit: int) -> bytes:
+    chunks = []
+    size = 0
+    async for chunk in response.aiter_bytes():
+        size += len(chunk)
+        if size > limit:
+            raise DecodeError(
+                f"response exceeds configured limit of {limit} bytes",
+                request_id=response.headers.get("request-id"),
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _buffered(response: httpx.Response, body: bytes) -> httpx.Response:
+    return httpx.Response(
+        response.status_code,
+        headers=response.headers,
+        content=body,
+        request=response.request,
+        extensions=response.extensions,
+    )
+
+
+class VediSMMClient:
     def __init__(
         self,
         *,
@@ -254,9 +296,9 @@ class VediSMM:
         self._owns_client = client is None
 
     def __repr__(self) -> str:
-        return f"VediSMM(base_url={self.base_url!r})"
+        return f"VediSMMClient(base_url={self.base_url!r})"
 
-    def __enter__(self) -> VediSMM:
+    def __enter__(self: _SyncClientT) -> _SyncClientT:
         return self
 
     def __exit__(self, exc_type: Any, exc: Any, traceback: Any) -> None:
@@ -307,15 +349,31 @@ class VediSMM:
         request_url = _url(self.base_url, operation, path, query)
 
         for attempt in range(self._max_retries + 1):
+            retry_response = False
+            retry_delay: float | None = None
             try:
-                response = self._client.request(
+                with self._client.stream(
                     operation.method,
                     request_url,
                     headers=request_headers,
                     timeout=self._timeout if timeout is None else _positive("timeout", timeout),
                     follow_redirects=False,
                     **request_arguments,
-                )
+                ) as streamed:
+                    if (
+                        can_retry
+                        and attempt < self._max_retries
+                        and streamed.status_code in _RETRY_STATUSES
+                    ):
+                        retry_response = True
+                        retry_delay = _retry_after(streamed.headers)
+                    else:
+                        limit = (
+                            self._max_error_bytes
+                            if streamed.status_code >= 300
+                            else self._max_response_bytes
+                        )
+                        response = _buffered(streamed, _bounded_sync(streamed, limit))
             except httpx.TimeoutException:
                 if can_retry and attempt < self._max_retries:
                     self._wait(attempt, None)
@@ -329,16 +387,58 @@ class VediSMM:
                 raise TransportError(f"VediSMM API transport failed: {safe}") from RuntimeError(
                     safe
                 )
-            if (
-                can_retry
-                and attempt < self._max_retries
-                and response.status_code in _RETRY_STATUSES
-            ):
-                self._wait(attempt, _retry_after(response.headers))
-                response.close()
+            if retry_response:
+                self._wait(attempt, retry_delay)
                 continue
             return _decode(response, secrets, self._max_response_bytes, self._max_error_bytes)
         raise AssertionError("unreachable")
+
+    @contextmanager
+    def stream(
+        self,
+        operation_id: OperationId,
+        *,
+        path: Mapping[str, str | int] | None = None,
+        query: Query | None = None,
+        headers: Mapping[str, str] | None = None,
+        if_match: str | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[httpx.Response]:
+        operation = OPERATIONS[operation_id]
+        token = self._token() if operation.authenticated else None
+        secrets = [] if token is None else [token]
+        request_headers = _safe_headers(
+            headers,
+            token=token,
+            idempotency_key=None,
+            if_match=if_match,
+        )
+        request_url = _url(self.base_url, operation, path, query)
+        try:
+            with self._client.stream(
+                operation.method,
+                request_url,
+                headers=request_headers,
+                timeout=self._timeout if timeout is None else _positive("timeout", timeout),
+                follow_redirects=False,
+            ) as response:
+                request_id = response.headers.get("request-id")
+                if 300 <= response.status_code < 400:
+                    raise RedirectError(response.status_code, request_id=request_id)
+                if response.is_error:
+                    buffered = _buffered(
+                        response,
+                        _bounded_sync(response, self._max_error_bytes),
+                    )
+                    raise _problem(buffered, secrets, self._max_error_bytes)
+                yield response
+        except (ApiError, DecodeError, RedirectError):
+            raise
+        except httpx.TimeoutException:
+            raise TimeoutError("VediSMM API request timed out") from None
+        except httpx.RequestError as cause:
+            safe = redact(str(cause), secrets)
+            raise TransportError(f"VediSMM API transport failed: {safe}") from RuntimeError(safe)
 
     def _wait(self, attempt: int, retry_after: float | None) -> None:
         exponential = min(self._retry_base_delay * (2**attempt), 5.0)
@@ -346,7 +446,7 @@ class VediSMM:
         self._sleep(retry_after if retry_after is not None else jittered)
 
 
-class AsyncVediSMM:
+class AsyncVediSMMClient:
     def __init__(
         self,
         *,
@@ -374,9 +474,9 @@ class AsyncVediSMM:
         self._owns_client = client is None
 
     def __repr__(self) -> str:
-        return f"AsyncVediSMM(base_url={self.base_url!r})"
+        return f"AsyncVediSMMClient(base_url={self.base_url!r})"
 
-    async def __aenter__(self) -> AsyncVediSMM:
+    async def __aenter__(self: _AsyncClientT) -> _AsyncClientT:
         return self
 
     async def __aexit__(self, exc_type: Any, exc: Any, traceback: Any) -> None:
@@ -428,15 +528,31 @@ class AsyncVediSMM:
         request_url = _url(self.base_url, operation, path, query)
 
         for attempt in range(self._max_retries + 1):
+            retry_response = False
+            retry_delay: float | None = None
             try:
-                response = await self._client.request(
+                async with self._client.stream(
                     operation.method,
                     request_url,
                     headers=request_headers,
                     timeout=self._timeout if timeout is None else _positive("timeout", timeout),
                     follow_redirects=False,
                     **request_arguments,
-                )
+                ) as streamed:
+                    if (
+                        can_retry
+                        and attempt < self._max_retries
+                        and streamed.status_code in _RETRY_STATUSES
+                    ):
+                        retry_response = True
+                        retry_delay = _retry_after(streamed.headers)
+                    else:
+                        limit = (
+                            self._max_error_bytes
+                            if streamed.status_code >= 300
+                            else self._max_response_bytes
+                        )
+                        response = _buffered(streamed, await _bounded_async(streamed, limit))
             except asyncio.CancelledError:
                 raise
             except httpx.TimeoutException:
@@ -452,18 +568,68 @@ class AsyncVediSMM:
                 raise TransportError(f"VediSMM API transport failed: {safe}") from RuntimeError(
                     safe
                 )
-            if (
-                can_retry
-                and attempt < self._max_retries
-                and response.status_code in _RETRY_STATUSES
-            ):
-                await self._wait(attempt, _retry_after(response.headers))
-                await response.aclose()
+            if retry_response:
+                await self._wait(attempt, retry_delay)
                 continue
             return _decode(response, secrets, self._max_response_bytes, self._max_error_bytes)
         raise AssertionError("unreachable")
+
+    @asynccontextmanager
+    async def stream(
+        self,
+        operation_id: OperationId,
+        *,
+        path: Mapping[str, str | int] | None = None,
+        query: Query | None = None,
+        headers: Mapping[str, str] | None = None,
+        if_match: str | None = None,
+        timeout: float | None = None,
+    ) -> AsyncIterator[httpx.Response]:
+        operation = OPERATIONS[operation_id]
+        token = await self._token() if operation.authenticated else None
+        secrets = [] if token is None else [token]
+        request_headers = _safe_headers(
+            headers,
+            token=token,
+            idempotency_key=None,
+            if_match=if_match,
+        )
+        request_url = _url(self.base_url, operation, path, query)
+        try:
+            async with self._client.stream(
+                operation.method,
+                request_url,
+                headers=request_headers,
+                timeout=self._timeout if timeout is None else _positive("timeout", timeout),
+                follow_redirects=False,
+            ) as response:
+                request_id = response.headers.get("request-id")
+                if 300 <= response.status_code < 400:
+                    raise RedirectError(response.status_code, request_id=request_id)
+                if response.is_error:
+                    buffered = _buffered(
+                        response,
+                        await _bounded_async(response, self._max_error_bytes),
+                    )
+                    raise _problem(buffered, secrets, self._max_error_bytes)
+                yield response
+        except (ApiError, DecodeError, RedirectError):
+            raise
+        except asyncio.CancelledError:
+            raise
+        except httpx.TimeoutException:
+            raise TimeoutError("VediSMM API request timed out") from None
+        except httpx.RequestError as cause:
+            safe = redact(str(cause), secrets)
+            raise TransportError(f"VediSMM API transport failed: {safe}") from RuntimeError(safe)
 
     async def _wait(self, attempt: int, retry_after: float | None) -> None:
         exponential = min(self._retry_base_delay * (2**attempt), 5.0)
         jittered = exponential * (0.5 + min(1.0, max(0.0, self._random())) * 0.5)
         await self._sleep(retry_after if retry_after is not None else jittered)
+
+
+# Backwards-compatible module aliases. The package root exports the service-rich
+# subclasses from vedismm.services.
+VediSMM = VediSMMClient
+AsyncVediSMM = AsyncVediSMMClient

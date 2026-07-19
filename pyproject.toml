@@ -62,8 +62,11 @@ select = ["E", "F", "I", "B", "UP", "SIM"]
 python_version = "3.9"
 strict = true
 files = ["src", "tests", "examples"]
+
+[[tool.mypy.overrides]]
+module = ["anyio", "anyio.*", "httpx", "httpx.*"]
 follow_imports = "skip"
 
 [[tool.mypy.overrides]]
-module = ["test_client", "tests.*"]
+module = ["test_client", "test_helpers", "test_services", "tests.*"]
 disallow_untyped_decorators = false

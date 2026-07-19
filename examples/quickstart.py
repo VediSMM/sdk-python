@@ -11,7 +11,7 @@ def main() -> None:
         print("Set VEDISMM_TOKEN to run the read-only quickstart.")
         return
     with VediSMM(access_token=token) as sdk:
-        result = sdk.call("getMe")
+        result = sdk.profile.get_me()
         profile = result.data["data"]
         print(f"Authenticated as user {profile['id']} (request {result.request_id}).")
 
