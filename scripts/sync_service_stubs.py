@@ -40,9 +40,7 @@ def render() -> str:
         lines.append("")
         lines.append(f"class _Async{name}Service:")
         for method in methods:
-            lines.append(
-                f"    def {method}(self, **kwargs: Any) -> Awaitable[ApiResult[Any]]: ..."
-            )
+            lines.append(f"    def {method}(self, **kwargs: Any) -> Awaitable[ApiResult[Any]]: ...")
         lines.append("")
 
     lines.append("class VediSMM(VediSMMClient):")
@@ -61,7 +59,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     temporary = OUTPUT.with_name(f"services.tmp-{os.getpid()}.pyi")
-    temporary.write_text(render(), encoding="utf-8", newline="\n")
+    temporary.write_text(render(), encoding="utf-8")
     subprocess.run(
         [sys.executable, "-m", "ruff", "format", "--quiet", str(temporary)],
         check=True,

@@ -1,0 +1,180 @@
+# Руководство по VediSMM Python SDK
+
+Руководство относится к официальному пакету `vedismm` версии `0.1.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
+
+## Установка
+
+Используйте Python 3.9–3.13 и неизменяемый тег:
+
+```bash
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.0"
+```
+
+В приложениях фиксируйте тег, а не подвижную ветку.
+
+## Аутентификация и жизненный цикл
+
+Передайте токен или функцию без аргументов, возвращающую актуальный токен:
+
+```python
+import os
+
+from vedismm import VediSMM
+
+with VediSMM(access_token=lambda: os.environ["VEDISMM_TOKEN"]) as sdk:
+    profile = sdk.profile.get_me().data["data"]
+```
+
+Для async используйте `async with AsyncVediSMM(...)`. Если вы передали собственный `httpx.Client` или `httpx.AsyncClient`, SDK его не закрывает. Публичные операции не вызывают provider токена.
+
+Production base URL: `https://vedismm.ru/api/v1`. Пользовательский URL обязан использовать HTTPS; HTTP разрешён только для тестового localhost.
+
+## Сервисы и аргументы вызова
+
+Все 83 операции распределены между 17 сервисами. Имена методов — стабильные snake_case-варианты operation ID:
+
+```python
+created = sdk.posts.create_post_draft(
+    idempotency_key="draft-2026-07-19-0001",
+    json={"content": {"text": "Привет"}, "account_ids": [42]},
+)
+post_id = created.data["data"]["id"]
+post = sdk.posts.get_post(path={"post_id": post_id})
+```
+
+Keyword-only аргументы:
+
+- `path` — значения path-параметров с корректным percent encoding;
+- `query` — строки, числа, boolean, `None` и последовательности;
+- `json`, `content`, `files` — взаимоисключающие формы тела;
+- `headers` — дополнительные незарезервированные заголовки;
+- `idempotency_key` — стабильный ключ мутации;
+- `if_match` — актуальный сильный ETag;
+- `timeout` — положительный таймаут вызова.
+
+Низкоуровневый `sdk.call("getMe")` предназначен для универсальных инструментов. В прикладном коде предпочтительны именованные методы.
+
+## Идемпотентность и retry
+
+Если предметного ключа нет, создайте UUID v4:
+
+```python
+from vedismm import new_idempotency_key
+
+result = sdk.jobs.publish_post(
+    path={"post_id": post_id},
+    idempotency_key=new_idempotency_key(),
+    json={},
+)
+```
+
+Один ключ можно повторять только для полностью того же запроса. SDK автоматически повторяет `GET`, `PUT`, `DELETE` либо запрос со стабильным idempotency key. Multipart не повторяется: поток файла может быть неперематываемым. Число попыток и задержки ограничены; `Retry-After` учитывается максимум до 30 секунд.
+
+## ETag
+
+Сохраните `result.etag` и передайте его в изменяющую операцию:
+
+```python
+current = sdk.groups.get_group(path={"group_id": group_id})
+updated = sdk.groups.update_group(
+    path={"group_id": group_id},
+    if_match=current.etag,
+    json={"name": "Редакция"},
+)
+```
+
+При устаревшем ETag возникает `PreconditionFailedError`. Перечитайте ресурс и заново примените намерение пользователя.
+
+## Cursor-пагинация
+
+Helper следует по `meta.next_cursor`, проверяет формат страницы и обнаруживает cursor loop:
+
+```python
+from vedismm import paginate
+
+for account in paginate(sdk, "listAccounts", query={"limit": 50}):
+    print(account["id"])
+```
+
+Для async есть `paginate_async`. После остановки итерации фоновых запросов не остаётся.
+
+## Задачи публикации
+
+Публикация возвращает durable job. Ожидание всегда задавайте с конечным таймаутом:
+
+```python
+from vedismm import wait_for_job
+
+accepted = sdk.jobs.publish_post(
+    path={"post_id": post_id},
+    idempotency_key=new_idempotency_key(),
+    json={},
+)
+job = wait_for_job(sdk, accepted.data["data"]["id"], timeout=120, interval=1)
+```
+
+Ошибка или отмена job вызывает `JobFailedError`, истечение срока — SDK `TimeoutError`. Async-вариант: `wait_for_job_async`.
+
+## Загрузка и скачивание медиа
+
+`files` использует multipart-формат `httpx`:
+
+```python
+with open("image.jpg", "rb") as image:
+    uploaded = sdk.media.upload_media(
+        files={"file": ("image.jpg", image, "image/jpeg")},
+    )
+```
+
+Большие бинарные ответы скачивайте потоком:
+
+```python
+with sdk.stream("getMediaContent", path={"media_id": media_id}) as response:
+    with open("download.bin", "wb") as output:
+        for chunk in response.iter_bytes():
+            output.write(chunk)
+```
+
+У `AsyncVediSMM.stream` используется async context manager и `response.aiter_bytes()`.
+
+## Ошибки
+
+Все ошибки наследуют `VediSMMError`:
+
+- `ConfigurationError` — неверная локальная конфигурация;
+- `TransportError` и его подтип `TimeoutError` — сеть и таймаут;
+- `RedirectError` — отклонённый HTTP redirect;
+- `DecodeError` — повреждённый или слишком большой ответ;
+- `ApiError` — Problem Details с `status`, `code`, `detail`, `errors`, `request_id`, `retry_after`;
+- `RateLimitError` — HTTP 429;
+- `PreconditionFailedError` — HTTP 412;
+- `JobFailedError` — терминальная ошибка или отмена job.
+
+Для поддержки логируйте `request_id`, но не тело запроса и не credential. SDK очищает переданный токен и секретные поля из исключений; политика логирования приложения всё равно обязательна.
+
+## Webhook
+
+Проверяйте исходные байты HTTP body до JSON parsing и никогда не подписывайте повторно сериализованный объект:
+
+```python
+from vedismm import verify_webhook_signature
+
+valid = verify_webhook_signature(
+    secret=webhook_secret,
+    timestamp=request.headers["VediSMM-Timestamp"],
+    signature=request.headers["VediSMM-Signature"],
+    body=raw_request_body,
+    event_id=request.headers["VediSMM-Event-Id"],
+    replay_store=atomic_replay_store,
+)
+```
+
+Хранилище реализует атомарный `claim(event_id) -> bool` и возвращает `True` только при первом durable claim. Helper проверяет `v1=<lowercase hex>` через HMAC-SHA256, constant-time comparison и по умолчанию допускает timestamp в пределах 300 секунд. Для async предусмотрен отдельный helper и async store.
+
+Отвечайте `2xx` только после устойчивого сохранения event ID. Доставка имеет семантику at least once.
+
+## Настройки транспорта
+
+Конструктор принимает `timeout`, `max_retries`, `retry_base_delay`, `max_response_bytes`, `max_error_bytes`. Все значения по умолчанию конечны. Следование redirect намеренно невозможно включить.
+
+В тестах передавайте `httpx.MockTransport`. Автотесты SDK не должны выполнять изменяющие production-запросы.

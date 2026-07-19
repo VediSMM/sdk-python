@@ -77,7 +77,7 @@ def main() -> None:
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     temporary = OUTPUT.with_name(f"operations.tmp-{os.getpid()}.py")
-    temporary.write_text(render(), encoding="utf-8", newline="\n")
+    temporary.write_text(render(), encoding="utf-8")
     subprocess.run(
         [sys.executable, "-m", "ruff", "format", "--quiet", str(temporary)],
         check=True,

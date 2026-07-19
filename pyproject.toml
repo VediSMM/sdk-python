@@ -26,6 +26,7 @@ dependencies = ["httpx>=0.27,<1"]
 
 [project.urls]
 Homepage = "https://vedismm.ru/docs/api"
+Documentation = "https://vedismm.ru/docs/api"
 Repository = "https://github.com/VediSMM/sdk-python"
 Issues = "https://github.com/VediSMM/sdk-python/issues"
 
@@ -41,6 +42,17 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/vedismm"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/src/vedismm",
+  "/pyproject.toml",
+  "/README.md",
+  "/README.ru.md",
+  "/CHANGELOG.md",
+  "/SECURITY.md",
+  "/LICENSE",
+]
 
 [tool.pytest.ini_options]
 addopts = "-ra"

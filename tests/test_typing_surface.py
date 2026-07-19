@@ -31,4 +31,3 @@ def test_type_stub_exposes_every_named_service_method() -> None:
     )
 
     assert {name: methods_by_class[name] for name in expected} == expected
-

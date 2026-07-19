@@ -1,0 +1,185 @@
+# VediSMM Python SDK guide
+
+This guide covers the official `vedismm` package version `0.1.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+
+## Installation
+
+Use Python 3.9–3.13 and install the immutable source tag:
+
+```bash
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.0"
+```
+
+Pin the tag in applications. Do not install from a moving branch.
+
+## Authentication and lifecycle
+
+Pass a token string or a zero-argument provider. Providers are useful when your application rotates credentials:
+
+```python
+import os
+
+from vedismm import VediSMM
+
+sdk = VediSMM(access_token=lambda: os.environ["VEDISMM_TOKEN"])
+try:
+    profile = sdk.profile.get_me().data["data"]
+finally:
+    sdk.close()
+```
+
+Prefer `with VediSMM(...)` and `async with AsyncVediSMM(...)`. If you inject an `httpx.Client` or `httpx.AsyncClient`, you retain ownership and must close it yourself. Public operations do not invoke the token provider.
+
+The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must use HTTPS; HTTP is accepted only for `localhost`, `127.0.0.1`, or `::1` test servers.
+
+## Named services and call arguments
+
+All 83 operations are exposed through 17 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+
+```python
+created = sdk.posts.create_post_draft(
+    idempotency_key="draft-2026-07-19-0001",
+    json={"content": {"text": "Hello"}, "account_ids": [42]},
+)
+post_id = created.data["data"]["id"]
+
+post = sdk.posts.get_post(path={"post_id": post_id})
+```
+
+Transport arguments are keyword-only:
+
+- `path`: values for placeholders such as `post_id`; values are percent-encoded.
+- `query`: strings, numbers, booleans, `None`, or sequences; repeated values become repeated query keys.
+- `json`, `content`, `files`: mutually exclusive request body forms.
+- `headers`: additional non-protected headers. Authentication, host, content length, idempotency, and ETag headers cannot be overridden through this mapping.
+- `idempotency_key`: the stable key for an idempotent mutation.
+- `if_match`: the current strong ETag for optimistic concurrency.
+- `timeout`: positive per-call timeout in seconds.
+
+Generic tools may call `sdk.call("getMe")`. Application code should prefer named services so operation ownership is visible in code completion.
+
+## Idempotency and retries
+
+Generate a UUID v4 when a business-specific key is not available:
+
+```python
+from vedismm import new_idempotency_key
+
+key = new_idempotency_key()
+result = sdk.jobs.publish_post(
+    path={"post_id": post_id},
+    idempotency_key=key,
+    json={},
+)
+```
+
+Reuse a key only for the exact same semantic request. The SDK retries only `GET`, `PUT`, and `DELETE`, or a request that carries the same non-empty idempotency key. Multipart uploads are not retried automatically because their streams may not be rewindable. Retry count and backoff are bounded; `Retry-After` is honored up to 30 seconds.
+
+## ETags
+
+Read `result.etag` and send it back with a mutation that requires `If-Match`:
+
+```python
+current = sdk.groups.get_group(path={"group_id": group_id})
+updated = sdk.groups.update_group(
+    path={"group_id": group_id},
+    if_match=current.etag,
+    json={"name": "Editorial"},
+)
+```
+
+A stale value raises `PreconditionFailedError`. Fetch the current resource and reapply the user's intent instead of blindly resubmitting stale data.
+
+## Cursor pagination
+
+The helper follows `meta.next_cursor`, rejects invalid pages, and detects cursor loops:
+
+```python
+from vedismm import paginate
+
+for account in paginate(sdk, "listAccounts", query={"limit": 50}):
+    print(account["id"])
+```
+
+Use `paginate_async` with `AsyncVediSMM`. Stopping iteration stops further requests; no background worker remains active.
+
+## Publication jobs
+
+Publishing returns a durable job. Poll it with a finite timeout:
+
+```python
+from vedismm import wait_for_job
+
+accepted = sdk.jobs.publish_post(
+    path={"post_id": post_id},
+    idempotency_key=new_idempotency_key(),
+    json={},
+)
+job = wait_for_job(sdk, accepted.data["data"]["id"], timeout=120, interval=1)
+```
+
+Terminal failure or cancellation raises `JobFailedError`; expiration raises the SDK `TimeoutError`. The async equivalent is `wait_for_job_async`.
+
+## Media upload and streaming download
+
+`files` follows the `httpx` multipart format:
+
+```python
+with open("image.jpg", "rb") as image:
+    uploaded = sdk.media.upload_media(
+        files={"file": ("image.jpg", image, "image/jpeg")},
+    )
+```
+
+Use streaming for binary content so large files are not buffered in memory:
+
+```python
+with sdk.stream("getMediaContent", path={"media_id": media_id}) as response:
+    with open("download.bin", "wb") as output:
+        for chunk in response.iter_bytes():
+            output.write(chunk)
+```
+
+`AsyncVediSMM.stream` is an async context manager and exposes `response.aiter_bytes()`.
+
+## Errors
+
+All SDK failures derive from `VediSMMError`:
+
+- `ConfigurationError`: invalid local arguments or token provider failure.
+- `TransportError`: network failure; `TimeoutError` is its timeout subtype.
+- `RedirectError`: any HTTP redirect was rejected.
+- `DecodeError`: malformed or oversized response.
+- `ApiError`: Problem Details response, with `status`, `code`, `detail`, `errors`, `request_id`, and optional `retry_after`.
+- `RateLimitError`: HTTP 429.
+- `PreconditionFailedError`: HTTP 412.
+- `JobFailedError`: terminal publication-job failure or cancellation.
+
+Log `request_id` for support correlation. Do not log request bodies or credentials. The SDK removes provided tokens and secret-shaped nested fields from exceptions, but application logging still needs its own data policy.
+
+## Webhooks
+
+Verify the exact raw HTTP body before decoding JSON. Never reserialize the payload:
+
+```python
+from vedismm import verify_webhook_signature
+
+valid = verify_webhook_signature(
+    secret=webhook_secret,
+    timestamp=request.headers["VediSMM-Timestamp"],
+    signature=request.headers["VediSMM-Signature"],
+    body=raw_request_body,
+    event_id=request.headers["VediSMM-Event-Id"],
+    replay_store=atomic_replay_store,
+)
+```
+
+The store must implement atomic `claim(event_id) -> bool`: return `True` only for the first durable claim. The helper verifies `v1=<lowercase hex>` using HMAC-SHA256, constant-time comparison, and a 300-second timestamp tolerance by default. The asynchronous helper accepts an async store.
+
+Only acknowledge a delivery with `2xx` after the event ID is durably stored. Delivery semantics are at least once.
+
+## Advanced transport configuration
+
+Constructor controls include `timeout`, `max_retries`, `retry_base_delay`, `max_response_bytes`, and `max_error_bytes`. Defaults are intentionally finite. Redirect following is always disabled and cannot be enabled through SDK configuration.
+
+For tests, inject `httpx.MockTransport`. Do not send production-mutating smoke requests from automated package tests.

@@ -1,8 +1,83 @@
 # VediSMM SDK for Python
 
-Official sync and async Python client for the user-facing
-[VediSMM API v1](https://vedismm.ru/docs/api). The `0.1.x` line is pre-1.0 and
-is distributed from immutable GitHub tags before package-registry publication.
+[Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Detailed guide](docs/en/guide.md)
 
-The complete installation, safety, and usage guide is added as part of the
-verified `0.1.0` distribution.
+Official typed Python SDK for all 83 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
+
+- Python 3.9–3.13
+- sync and native async transports powered by `httpx`
+- no administrative API surface
+- package version `0.1.0` (pre-1.0)
+
+## Installation
+
+The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
+
+```bash
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.0"
+```
+
+## Quick start
+
+Keep credentials outside source control:
+
+```python
+import os
+
+from vedismm import VediSMM
+
+with VediSMM(access_token=os.environ["VEDISMM_TOKEN"]) as sdk:
+    result = sdk.profile.get_me()
+    print(result.data["data"]["id"], result.request_id)
+```
+
+The asynchronous API mirrors the synchronous one:
+
+```python
+import os
+
+from vedismm import AsyncVediSMM
+
+async with AsyncVediSMM(access_token=os.environ["VEDISMM_TOKEN"]) as sdk:
+    result = await sdk.accounts.list_accounts(query={"limit": 50})
+```
+
+Public operations such as `sdk.system.ping()` work without a token. The SDK resolves and sends a token only for operations that require authentication.
+
+## Complete API surface
+
+The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 83/83 coverage.
+
+All service methods accept the transport arguments they need: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match`, and `timeout`. The low-level `call(operation_id, ...)` method remains available for generic tooling.
+
+## Errors
+
+Catch the narrowest useful error type:
+
+```python
+from vedismm import ApiError, RateLimitError
+
+try:
+    sdk.posts.get_post(path={"post_id": post_id})
+except RateLimitError as error:
+    print(error.retry_after, error.request_id)
+except ApiError as error:
+    print(error.status, error.code, error.detail, error.request_id)
+```
+
+The hierarchy distinguishes configuration, transport, timeout, redirect, decoding, rate-limit, precondition, and general API failures. Tokens and secret-shaped response fields are redacted from error messages.
+
+## Safety defaults
+
+- HTTPS is required except for explicit localhost test URLs.
+- Redirects are rejected, preventing credentials from crossing origins.
+- Retries are bounded and apply only to safe methods or requests with a stable idempotency key.
+- Success and error bodies have configurable size limits.
+- Injected `httpx` clients remain owned by the caller; SDK-created clients are closed by the SDK.
+- Webhook verification signs exact raw body bytes, uses constant-time comparison, checks timestamp tolerance, and supports atomic replay claims.
+
+See the [English guide](docs/en/guide.md) or [Russian guide](docs/ru/guide.md) for pagination, ETags, uploads, streaming, jobs, webhooks, and advanced configuration. Security issues must be reported according to [SECURITY.md](SECURITY.md), not through a public issue.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
