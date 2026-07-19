@@ -1,0 +1,88 @@
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SOURCE = ROOT / "contract/sdk-operations.json"
+OUTPUT = ROOT / "src/vedismm/operations.py"
+
+
+def render() -> str:
+    manifest = json.loads(SOURCE.read_text(encoding="utf-8"))
+    if manifest["schema_version"] != "1.0.0" or manifest["operation_count"] != 83:
+        raise RuntimeError("unsupported SDK operation manifest")
+    operations = sorted(manifest["operations"], key=lambda item: item["operation_id"])
+    operation_ids = ",\n    ".join(repr(item["operation_id"]) for item in operations)
+    lines = [
+        "# Generated from contract/sdk-operations.json by scripts/sync_operations.py.",
+        "# The transport and public service API remain hand-written.",
+        "from __future__ import annotations",
+        "",
+        "from dataclasses import dataclass",
+        "from types import MappingProxyType",
+        "from typing import Literal, Mapping",
+        "",
+        "OperationId = Literal[",
+        f"    {operation_ids}",
+        "]",
+        "",
+        "@dataclass(frozen=True)",
+        "class Operation:",
+        "    method: str",
+        "    path: str",
+        "    tag: str",
+        "    authenticated: bool",
+        "    scopes: tuple[str, ...]",
+        "    request_content_types: tuple[str, ...]",
+        "    response_statuses: tuple[str, ...]",
+        "    capabilities: tuple[str, ...]",
+        "",
+        "_OPERATIONS: dict[OperationId, Operation] = {",
+    ]
+    for operation in operations:
+        if operation["path"].startswith("/admin"):
+            raise RuntimeError(f"administrative operation rejected: {operation['operation_id']}")
+        lines.extend(
+            [
+                f"    {operation['operation_id']!r}: Operation(",
+                f"        method={operation['method']!r},",
+                f"        path={operation['path']!r},",
+                f"        tag={operation['tag']!r},",
+                f"        authenticated={operation['authenticated']!r},",
+                f"        scopes={tuple(operation['scopes'])!r},",
+                f"        request_content_types={tuple(operation['request_content_types'])!r},",
+                f"        response_statuses={tuple(operation['response_statuses'])!r},",
+                f"        capabilities={tuple(operation['capabilities'])!r},",
+                "    ),",
+            ]
+        )
+    lines.extend(
+        [
+            "}",
+            "OPERATIONS: Mapping[OperationId, Operation] = MappingProxyType(_OPERATIONS)",
+            "",
+        ]
+    )
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    expected = render()
+    if args.check:
+        current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
+        if current != expected:
+            raise SystemExit("src/vedismm/operations.py is stale; run scripts/sync_operations.py")
+        return
+    temporary = OUTPUT.with_name(f"{OUTPUT.name}.tmp-{os.getpid()}")
+    temporary.write_text(expected, encoding="utf-8", newline="\n")
+    temporary.replace(OUTPUT)
+
+
+if __name__ == "__main__":
+    main()
