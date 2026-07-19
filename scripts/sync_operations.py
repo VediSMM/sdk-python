@@ -3,6 +3,8 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,9 +23,10 @@ def render() -> str:
         "# The transport and public service API remain hand-written.",
         "from __future__ import annotations",
         "",
+        "from collections.abc import Mapping",
         "from dataclasses import dataclass",
         "from types import MappingProxyType",
-        "from typing import Literal, Mapping",
+        "from typing import Literal",
         "",
         "OperationId = Literal[",
         f"    {operation_ids}",
@@ -73,14 +76,19 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    expected = render()
+    temporary = OUTPUT.with_name(f"operations.tmp-{os.getpid()}.py")
+    temporary.write_text(render(), encoding="utf-8", newline="\n")
+    subprocess.run(
+        [sys.executable, "-m", "ruff", "format", "--quiet", str(temporary)],
+        check=True,
+    )
+    expected = temporary.read_text(encoding="utf-8")
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""
+        temporary.unlink()
         if current != expected:
             raise SystemExit("src/vedismm/operations.py is stale; run scripts/sync_operations.py")
         return
-    temporary = OUTPUT.with_name(f"{OUTPUT.name}.tmp-{os.getpid()}")
-    temporary.write_text(expected, encoding="utf-8", newline="\n")
     temporary.replace(OUTPUT)
 
 

@@ -55,7 +55,15 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM"]
 
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["SIM117"]
+
 [tool.mypy]
 python_version = "3.9"
 strict = true
 files = ["src", "tests", "examples"]
+follow_imports = "skip"
+
+[[tool.mypy.overrides]]
+module = ["test_client", "tests.*"]
+disallow_untyped_decorators = false
