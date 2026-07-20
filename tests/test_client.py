@@ -40,7 +40,11 @@ def test_sync_builds_encoded_url_and_applies_bearer_auth_last() -> None:
             "getAccount",
             path={"id": "a/b"},
             query={"cursor": "x y", "active": True, "tag": ["one", "two"]},
-            headers={"Authorization": "Bearer attacker", "X-Trace": "trace"},
+            headers={
+                "Authorization": "Bearer attacker",
+                "X-API-Token": "attacker",
+                "X-Trace": "trace",
+            },
         )
 
     request = captured[0]
@@ -48,6 +52,8 @@ def test_sync_builds_encoded_url_and_applies_bearer_auth_last() -> None:
         "https://vedismm.ru/api/v1/accounts/a%2Fb?cursor=x+y&active=true&tag=one&tag=two"
     )
     assert request.headers["authorization"] == "Bearer secret-token"
+    assert request.headers["x-api-token"] == "secret-token"
+    assert request.headers["accept-encoding"] == "identity"
     assert request.headers["x-trace"] == "trace"
     assert result.request_id == "req_1"
     assert result.etag == '"4"'
@@ -63,6 +69,7 @@ def test_sync_public_operations_do_not_resolve_or_send_credentials() -> None:
 
     def handler(request: httpx.Request) -> httpx.Response:
         assert "authorization" not in request.headers
+        assert "x-api-token" not in request.headers
         return response()
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:

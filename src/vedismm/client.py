@@ -136,11 +136,21 @@ def _safe_headers(
     if_match: str | None,
 ) -> dict[str, str]:
     headers = httpx.Headers(custom)
-    for name in ("authorization", "idempotency-key", "if-match", "host", "content-length"):
+    for name in (
+        "authorization",
+        "x-api-token",
+        "idempotency-key",
+        "if-match",
+        "host",
+        "content-length",
+    ):
         headers.pop(name, None)
     headers["accept"] = "application/json"
+    if "accept-encoding" not in headers:
+        headers["accept-encoding"] = "identity"
     if token is not None:
         headers["authorization"] = f"Bearer {token}"
+        headers["x-api-token"] = token
     if idempotency_key is not None:
         if not idempotency_key or "\r" in idempotency_key or "\n" in idempotency_key:
             raise ConfigurationError("idempotency_key is empty or invalid")

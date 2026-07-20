@@ -9,7 +9,7 @@ REQUIRED = {
     "README.ru.md": ("Установка", "Ошибки", "README.md"),
     "docs/en/guide.md": ("Authentication", "Idempotency", "Webhooks"),
     "docs/ru/guide.md": ("Аутентификация", "Идемпотентность", "Webhook"),
-    "CHANGELOG.md": ("0.1.0",),
+    "CHANGELOG.md": ("0.1.1",),
     "SECURITY.md": ("support@vedismm.ru",),
     "CONTRIBUTING.md": ("pytest",),
     "LICENSE": ("MIT License",),

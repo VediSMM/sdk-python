@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.1.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.1.1` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.1"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -29,6 +29,12 @@ finally:
 ```
 
 Prefer `with VediSMM(...)` and `async with AsyncVediSMM(...)`. If you inject an `httpx.Client` or `httpx.AsyncClient`, you retain ownership and must close it yourself. Public operations do not invoke the token provider.
+
+Authenticated calls send the same in-memory credential through both
+`Authorization: Bearer` and the SDK-managed `X-API-Token` proxy fallback. The
+API gives `Authorization` priority. The default `Accept-Encoding: identity`
+avoids malformed compression metadata seen on the production edge; set a
+different encoding explicitly only when the intermediary is known to support it.
 
 The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must use HTTPS; HTTP is accepted only for `localhost`, `127.0.0.1`, or `::1` test servers.
 
