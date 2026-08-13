@@ -2,11 +2,27 @@
 # Run scripts/sync_service_stubs.py after changing the public service surface.
 from __future__ import annotations
 
-from collections.abc import Awaitable, Mapping
+from collections.abc import AsyncIterator, Awaitable, Iterator, Mapping
 from typing import Any
 
 from .client import AsyncVediSMMClient, VediSMMClient
-from .types import ApiResult
+from .types import (
+    ApiResult,
+    TrackingAnalyticsGeoResponse,
+    TrackingAnalyticsLinkListResponse,
+    TrackingAnalyticsLinkRow,
+    TrackingAnalyticsPostListResponse,
+    TrackingAnalyticsPostRow,
+    TrackingAnalyticsSourceListResponse,
+    TrackingAnalyticsSourceRow,
+    TrackingAnalyticsSummaryResponse,
+    TrackingAnalyticsTimeseriesResponse,
+    TrackingLink,
+    TrackingLinkCreateRequest,
+    TrackingLinkListResponse,
+    TrackingLinkResponse,
+    TrackingNetwork,
+)
 
 SERVICE_OPERATIONS: Mapping[str, Mapping[str, str]]
 
@@ -220,6 +236,322 @@ class _AsyncAnalyticsService:
     def get_analytics_timeseries(self, **kwargs: Any) -> Awaitable[ApiResult[Any]]: ...
     def list_analytics_posts(self, **kwargs: Any) -> Awaitable[ApiResult[Any]]: ...
 
+class _TrackingLinksService:
+    def create(
+        self,
+        request: TrackingLinkCreateRequest,
+        *,
+        idempotency_key: str,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingLinkResponse]: ...
+    def list(
+        self,
+        *,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingLinkListResponse]: ...
+    def iterate(
+        self,
+        *,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Iterator[TrackingLink]: ...
+    def get(
+        self, id: int, *, headers: Mapping[str, str] | None = ..., timeout: float | None = ...
+    ) -> ApiResult[TrackingLinkResponse]: ...
+    def disable(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingLinkResponse]: ...
+    def archive(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingLinkResponse]: ...
+
+class _AsyncTrackingLinksService:
+    def create(
+        self,
+        request: TrackingLinkCreateRequest,
+        *,
+        idempotency_key: str,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingLinkResponse]]: ...
+    def list(
+        self,
+        *,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingLinkListResponse]]: ...
+    def iterate(
+        self,
+        *,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> AsyncIterator[TrackingLink]: ...
+    def get(
+        self, id: int, *, headers: Mapping[str, str] | None = ..., timeout: float | None = ...
+    ) -> Awaitable[ApiResult[TrackingLinkResponse]]: ...
+    def disable(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingLinkResponse]]: ...
+    def archive(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingLinkResponse]]: ...
+
+class _TrackingAnalyticsService:
+    def summary(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingAnalyticsSummaryResponse]: ...
+    def timeseries(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingAnalyticsTimeseriesResponse]: ...
+    def links(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingAnalyticsLinkListResponse]: ...
+    def posts(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingAnalyticsPostListResponse]: ...
+    def sources(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingAnalyticsSourceListResponse]: ...
+    def geo(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> ApiResult[TrackingAnalyticsGeoResponse]: ...
+    def iter_links(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Iterator[TrackingAnalyticsLinkRow]: ...
+    def iter_posts(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Iterator[TrackingAnalyticsPostRow]: ...
+    def iter_sources(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Iterator[TrackingAnalyticsSourceRow]: ...
+
+class _AsyncTrackingAnalyticsService:
+    def summary(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingAnalyticsSummaryResponse]]: ...
+    def timeseries(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingAnalyticsTimeseriesResponse]]: ...
+    def links(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingAnalyticsLinkListResponse]]: ...
+    def posts(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingAnalyticsPostListResponse]]: ...
+    def sources(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingAnalyticsSourceListResponse]]: ...
+    def geo(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> Awaitable[ApiResult[TrackingAnalyticsGeoResponse]]: ...
+    def iter_links(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> AsyncIterator[TrackingAnalyticsLinkRow]: ...
+    def iter_posts(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> AsyncIterator[TrackingAnalyticsPostRow]: ...
+    def iter_sources(
+        self,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = ...,
+        post_id: int | None = ...,
+        network: TrackingNetwork | None = ...,
+        cursor: str | None = ...,
+        limit: int | None = ...,
+        headers: Mapping[str, str] | None = ...,
+        timeout: float | None = ...,
+    ) -> AsyncIterator[TrackingAnalyticsSourceRow]: ...
+
 class _WebhooksService:
     def create_webhook(self, **kwargs: Any) -> ApiResult[Any]: ...
     def delete_webhook(self, **kwargs: Any) -> ApiResult[Any]: ...
@@ -261,6 +593,8 @@ class VediSMM(VediSMMClient):
     jobs: _JobsService
     calendar: _CalendarService
     analytics: _AnalyticsService
+    tracking_links: _TrackingLinksService
+    tracking_analytics: _TrackingAnalyticsService
     webhooks: _WebhooksService
 
 class AsyncVediSMM(AsyncVediSMMClient):
@@ -280,4 +614,6 @@ class AsyncVediSMM(AsyncVediSMMClient):
     jobs: _AsyncJobsService
     calendar: _AsyncCalendarService
     analytics: _AsyncAnalyticsService
+    tracking_links: _AsyncTrackingLinksService
+    tracking_analytics: _AsyncTrackingAnalyticsService
     webhooks: _AsyncWebhooksService

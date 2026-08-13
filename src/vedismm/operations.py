@@ -7,7 +7,20 @@ from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Literal
 
+Capability = Literal[
+    "authenticated",
+    "etag_response",
+    "idempotency_key",
+    "optimistic_concurrency",
+    "cursor_pagination",
+    "multipart_upload",
+    "binary_response",
+    "async_job",
+    "service_unavailable",
+]
+
 OperationId = Literal[
+    "archiveTrackingLink",
     "cancelAccountConnection",
     "changePassword",
     "checkPostConstraints",
@@ -16,6 +29,7 @@ OperationId = Literal[
     "createGroup",
     "createPersonalToken",
     "createPostDraft",
+    "createTrackingLink",
     "createWebhook",
     "deleteContentTemplate",
     "deleteGroup",
@@ -24,6 +38,7 @@ OperationId = Literal[
     "deletePostDraft",
     "deletePostEverywhere",
     "deleteWebhook",
+    "disableTrackingLink",
     "disconnectAccount",
     "forgotPassword",
     "getAccount",
@@ -45,6 +60,10 @@ OperationId = Literal[
     "getSession",
     "getSignatures",
     "getSignedMediaContent",
+    "getTrackingAnalyticsGeo",
+    "getTrackingAnalyticsSummary",
+    "getTrackingAnalyticsTimeseries",
+    "getTrackingLink",
     "getWebhook",
     "getWebhookDelivery",
     "listAccounts",
@@ -59,6 +78,10 @@ OperationId = Literal[
     "listPosts",
     "listPublicationJobs",
     "listSessions",
+    "listTrackingAnalyticsLinks",
+    "listTrackingAnalyticsPosts",
+    "listTrackingAnalyticsSources",
+    "listTrackingLinks",
     "listWebhookDeliveries",
     "listWebhooks",
     "login",
@@ -103,10 +126,39 @@ class Operation:
     scopes: tuple[str, ...]
     request_content_types: tuple[str, ...]
     response_statuses: tuple[str, ...]
-    capabilities: tuple[str, ...]
+    capabilities: tuple[Capability, ...]
 
 
 _OPERATIONS: dict[OperationId, Operation] = {
+    "archiveTrackingLink": Operation(
+        method="post",
+        path="/tracking-links/{id}/archive",
+        tag="Tracking links",
+        authenticated=True,
+        scopes=("tracking:write",),
+        request_content_types=(),
+        response_statuses=(
+            "200",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "412",
+            "413",
+            "415",
+            "422",
+            "428",
+            "500",
+            "503",
+        ),
+        capabilities=(
+            "authenticated",
+            "etag_response",
+            "optimistic_concurrency",
+            "service_unavailable",
+        ),
+    ),
     "cancelAccountConnection": Operation(
         method="delete",
         path="/connection-sessions/{id}",
@@ -155,7 +207,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("profile:write",),
         request_content_types=("application/json",),
         response_statuses=("201", "400", "401", "403", "409", "413", "415", "422", "500"),
-        capabilities=("authenticated",),
+        capabilities=("authenticated", "etag_response"),
     ),
     "createGroup": Operation(
         method="post",
@@ -165,7 +217,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("groups:write",),
         request_content_types=("application/json",),
         response_statuses=("201", "400", "401", "403", "413", "415", "422", "500"),
-        capabilities=("authenticated",),
+        capabilities=("authenticated", "etag_response"),
     ),
     "createPersonalToken": Operation(
         method="post",
@@ -185,7 +237,17 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("posts:write",),
         request_content_types=("application/json",),
         response_statuses=("201", "400", "401", "403", "409", "413", "415", "422", "500"),
-        capabilities=("authenticated", "idempotency_key"),
+        capabilities=("authenticated", "etag_response", "idempotency_key"),
+    ),
+    "createTrackingLink": Operation(
+        method="post",
+        path="/tracking-links",
+        tag="Tracking links",
+        authenticated=True,
+        scopes=("tracking:write",),
+        request_content_types=("application/json",),
+        response_statuses=("201", "400", "401", "403", "409", "413", "415", "422", "500", "503"),
+        capabilities=("authenticated", "etag_response", "idempotency_key", "service_unavailable"),
     ),
     "createWebhook": Operation(
         method="post",
@@ -195,7 +257,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("webhooks:write",),
         request_content_types=("application/json",),
         response_statuses=("201", "400", "401", "403", "409", "413", "415", "422", "500"),
-        capabilities=("authenticated", "idempotency_key"),
+        capabilities=("authenticated", "etag_response", "idempotency_key"),
     ),
     "deleteContentTemplate": Operation(
         method="delete",
@@ -267,6 +329,35 @@ _OPERATIONS: dict[OperationId, Operation] = {
         response_statuses=("204", "401", "403", "404", "412", "428", "500"),
         capabilities=("authenticated", "optimistic_concurrency"),
     ),
+    "disableTrackingLink": Operation(
+        method="post",
+        path="/tracking-links/{id}/disable",
+        tag="Tracking links",
+        authenticated=True,
+        scopes=("tracking:write",),
+        request_content_types=(),
+        response_statuses=(
+            "200",
+            "400",
+            "401",
+            "403",
+            "404",
+            "409",
+            "412",
+            "413",
+            "415",
+            "422",
+            "428",
+            "500",
+            "503",
+        ),
+        capabilities=(
+            "authenticated",
+            "etag_response",
+            "optimistic_concurrency",
+            "service_unavailable",
+        ),
+    ),
     "disconnectAccount": Operation(
         method="delete",
         path="/accounts/{id}",
@@ -285,7 +376,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("202", "400", "413", "415", "422", "429", "500", "503"),
-        capabilities=("async_job",),
+        capabilities=("async_job", "service_unavailable"),
     ),
     "getAccount": Operation(
         method="get",
@@ -355,7 +446,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("profile:read",),
         request_content_types=(),
         response_statuses=("200", "401", "403", "404", "500"),
-        capabilities=("authenticated",),
+        capabilities=("authenticated", "etag_response"),
     ),
     "getGroup": Operation(
         method="get",
@@ -365,7 +456,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("groups:read",),
         request_content_types=(),
         response_statuses=("200", "401", "403", "404", "500"),
-        capabilities=("authenticated",),
+        capabilities=("authenticated", "etag_response"),
     ),
     "getMe": Operation(
         method="get",
@@ -435,7 +526,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("posts:read",),
         request_content_types=(),
         response_statuses=("200", "401", "403", "404", "500"),
-        capabilities=("authenticated",),
+        capabilities=("authenticated", "etag_response"),
     ),
     "getPublicationJob": Operation(
         method="get",
@@ -477,6 +568,46 @@ _OPERATIONS: dict[OperationId, Operation] = {
         response_statuses=("200", "404", "422", "500"),
         capabilities=("binary_response",),
     ),
+    "getTrackingAnalyticsGeo": Operation(
+        method="get",
+        path="/tracking-analytics/geo",
+        tag="Tracking analytics",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "service_unavailable"),
+    ),
+    "getTrackingAnalyticsSummary": Operation(
+        method="get",
+        path="/tracking-analytics/summary",
+        tag="Tracking analytics",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "service_unavailable"),
+    ),
+    "getTrackingAnalyticsTimeseries": Operation(
+        method="get",
+        path="/tracking-analytics/timeseries",
+        tag="Tracking analytics",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "service_unavailable"),
+    ),
+    "getTrackingLink": Operation(
+        method="get",
+        path="/tracking-links/{id}",
+        tag="Tracking links",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "401", "403", "404", "500", "503"),
+        capabilities=("authenticated", "etag_response", "service_unavailable"),
+    ),
     "getWebhook": Operation(
         method="get",
         path="/webhooks/{webhook_id}",
@@ -485,7 +616,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("webhooks:read",),
         request_content_types=(),
         response_statuses=("200", "401", "403", "404", "500"),
-        capabilities=("authenticated",),
+        capabilities=("authenticated", "etag_response"),
     ),
     "getWebhookDelivery": Operation(
         method="get",
@@ -617,6 +748,46 @@ _OPERATIONS: dict[OperationId, Operation] = {
         response_statuses=("200", "401", "403", "500"),
         capabilities=("authenticated",),
     ),
+    "listTrackingAnalyticsLinks": Operation(
+        method="get",
+        path="/tracking-analytics/links",
+        tag="Tracking analytics",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "400", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "cursor_pagination", "service_unavailable"),
+    ),
+    "listTrackingAnalyticsPosts": Operation(
+        method="get",
+        path="/tracking-analytics/posts",
+        tag="Tracking analytics",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "400", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "cursor_pagination", "service_unavailable"),
+    ),
+    "listTrackingAnalyticsSources": Operation(
+        method="get",
+        path="/tracking-analytics/sources",
+        tag="Tracking analytics",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "400", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "cursor_pagination", "service_unavailable"),
+    ),
+    "listTrackingLinks": Operation(
+        method="get",
+        path="/tracking-links",
+        tag="Tracking links",
+        authenticated=True,
+        scopes=("tracking:read",),
+        request_content_types=(),
+        response_statuses=("200", "400", "401", "403", "422", "500", "503"),
+        capabilities=("authenticated", "cursor_pagination", "service_unavailable"),
+    ),
     "listWebhookDeliveries": Operation(
         method="get",
         path="/webhooks/{webhook_id}/deliveries",
@@ -645,7 +816,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("200", "400", "401", "413", "415", "422", "429", "500", "503"),
-        capabilities=(),
+        capabilities=("service_unavailable",),
     ),
     "logout": Operation(
         method="post",
@@ -707,7 +878,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("200", "400", "401", "413", "415", "422", "429", "500", "503"),
-        capabilities=(),
+        capabilities=("service_unavailable",),
     ),
     "register": Operation(
         method="post",
@@ -717,7 +888,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("202", "400", "413", "415", "422", "429", "500", "503"),
-        capabilities=("async_job",),
+        capabilities=("async_job", "service_unavailable"),
     ),
     "replaceGroupAccounts": Operation(
         method="put",
@@ -739,7 +910,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
             "428",
             "500",
         ),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "replaceSignatures": Operation(
         method="put",
@@ -759,7 +930,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("202", "400", "413", "415", "422", "429", "500", "503"),
-        capabilities=("async_job",),
+        capabilities=("async_job", "service_unavailable"),
     ),
     "resetPassword": Operation(
         method="post",
@@ -769,7 +940,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("204", "400", "413", "415", "422", "429", "500", "503"),
-        capabilities=(),
+        capabilities=("service_unavailable",),
     ),
     "retryPostTargets": Operation(
         method="post",
@@ -829,7 +1000,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("webhooks:write",),
         request_content_types=("application/json",),
         response_statuses=("200", "400", "401", "403", "404", "409", "413", "415", "422", "500"),
-        capabilities=("authenticated", "idempotency_key"),
+        capabilities=("authenticated", "etag_response", "idempotency_key"),
     ),
     "schedulePost": Operation(
         method="post",
@@ -852,7 +1023,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
             "428",
             "500",
         ),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "startAccountConnection": Operation(
         method="post",
@@ -894,7 +1065,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("posts:publish",),
         request_content_types=(),
         response_statuses=("200", "401", "403", "404", "409", "412", "428", "500"),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "updateContentTemplate": Operation(
         method="patch",
@@ -916,7 +1087,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
             "428",
             "500",
         ),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "updateGroup": Operation(
         method="patch",
@@ -938,7 +1109,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
             "428",
             "500",
         ),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "updateMe": Operation(
         method="patch",
@@ -981,7 +1152,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
             "428",
             "500",
         ),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "updateWebhook": Operation(
         method="patch",
@@ -1004,7 +1175,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
             "428",
             "500",
         ),
-        capabilities=("authenticated", "optimistic_concurrency"),
+        capabilities=("authenticated", "etag_response", "optimistic_concurrency"),
     ),
     "uploadMedia": Operation(
         method="post",
@@ -1014,7 +1185,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=("media:write",),
         request_content_types=("multipart/form-data",),
         response_statuses=("201", "401", "403", "409", "413", "415", "422", "429", "500", "503"),
-        capabilities=("authenticated", "multipart_upload"),
+        capabilities=("authenticated", "multipart_upload", "service_unavailable"),
     ),
     "verifyAccount": Operation(
         method="post",
@@ -1034,7 +1205,7 @@ _OPERATIONS: dict[OperationId, Operation] = {
         scopes=(),
         request_content_types=("application/json",),
         response_statuses=("204", "400", "413", "415", "422", "429", "500", "503"),
-        capabilities=(),
+        capabilities=("service_unavailable",),
     ),
 }
 OPERATIONS: Mapping[OperationId, Operation] = MappingProxyType(_OPERATIONS)

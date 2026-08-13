@@ -2,7 +2,7 @@
 
 [English](README.md) · [Документация API](https://vedismm.ru/docs/api) · [Подробное руководство](docs/ru/guide.md)
 
-Официальный типизированный Python SDK для всех 83 пользовательских операций VediSMM API v1. В комплекте синхронный и нативный асинхронный клиенты, предметные сервисы, cursor-пагинация, ожидание задач публикации, потоковая загрузка медиа, идемпотентность и безопасная проверка webhook-подписей.
+Официальный типизированный Python SDK для всех 94 пользовательских операций VediSMM API v1. В комплекте синхронный и нативный асинхронный клиенты, неизменяемые трекинговые ссылки, аналитика кликов, cursor-пагинация, ожидание задач публикации, потоковая загрузка медиа, идемпотентность и безопасная проверка webhook-подписей.
 
 - Python 3.9–3.13
 - sync и native async на базе `httpx`
@@ -46,9 +46,27 @@ async with AsyncVediSMM(access_token=os.environ["VEDISMM_TOKEN"]) as sdk:
 
 ## Полный интерфейс API
 
-Доступны сервисы `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `analytics` и `webhooks`. Каждая операция API принадлежит ровно одному именованному snake_case-методу; CI проверяет точное покрытие 83/83.
+Доступны сервисы `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `analytics`, `tracking_links`, `tracking_analytics` и `webhooks`. Каждая операция API принадлежит ровно одному именованному snake_case-методу; CI проверяет точное покрытие 94/94.
 
 Методы принимают нужные транспортные параметры: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match` и `timeout`. Для универсальных интеграций доступен низкоуровневый `call(operation_id, ...)`.
+
+## Трекинговые ссылки и аналитика
+
+Создание неизменяемого destination требует стабильного ключа идемпотентности. Для lifecycle-мутаций нужен актуальный сильный ETag; метода update намеренно нет:
+
+```python
+created = sdk.tracking_links.create(
+    {"destination_url": "https://example.com/article"},
+    idempotency_key="campaign-2026-08-13",
+)
+if created.etag is None:
+    raise RuntimeError("tracking response is missing ETag")
+sdk.tracking_links.disable(created.data["data"]["id"], if_match=created.etag)
+```
+
+`tracking_analytics` предоставляет `summary`, `timeseries`, `links`, `posts`, `sources` и `geo`. Для cursor-обхода есть `iter_links`, `iter_posts` и `iter_sources`. В запросах сеть ограничена каноническим `TrackingNetwork`, а строка сети в ответе остаётся открытой для будущих платформ. Geo-ответ содержит totals по странам и coarse GeoJSON-точки городов; nullable поля link/post/target/title/timestamp сохраняются как `None`. Поле timeseries `date` всегда присутствует.
+
+Трекинг публикации opt-in. `PostTrackingRequestOptions` содержит `TrackingSettings` с обязательными `shorten_links` и `add_source`; при отсутствии post options API нормализует оба значения в `false`. SDK не изменяет отправленное тело публикации.
 
 ## Ошибки
 

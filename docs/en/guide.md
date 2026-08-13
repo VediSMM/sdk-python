@@ -40,7 +40,7 @@ The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must u
 
 ## Named services and call arguments
 
-All 83 operations are exposed through 17 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+All 94 operations are exposed through 19 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
 
 ```python
 created = sdk.posts.create_post_draft(
@@ -63,6 +63,58 @@ Transport arguments are keyword-only:
 - `timeout`: positive per-call timeout in seconds.
 
 Generic tools may call `sdk.call("getMe")`. Application code should prefer named services so operation ownership is visible in code completion.
+
+## Tracking links
+
+`tracking_links` covers the immutable lifecycle: `create`, `list`, `iterate`, `get`, `disable`, and `archive`. Destination updates are intentionally absent; create another link for another destination.
+
+```python
+created = sdk.tracking_links.create(
+    {"destination_url": "https://example.com/a?utm_source=kept#fragment"},
+    idempotency_key="tracking-create-1",
+)
+link = created.data["data"]
+
+current = sdk.tracking_links.get(link["id"])
+if current.etag is None:
+    raise RuntimeError("tracking response is missing ETag")
+sdk.tracking_links.archive(link["id"], if_match=current.etag)
+
+for active_link in sdk.tracking_links.iterate(limit=50):
+    print(active_link["short_url"])
+```
+
+`idempotency_key` on `create` and `if_match` on `disable`/`archive` are required keyword-only arguments. `headers` and `timeout` remain optional keyword-only call controls. `list` and `iterate` use the existing opaque cursor convention and never interpret cursor contents.
+
+## Tracking analytics
+
+`tracking_analytics` has six endpoints: `summary`, `timeseries`, `links`, `posts`, `sources`, and `geo`. Each call requires inclusive `from_date`/`to_date` UTC calendar dates; the API accepts at most 366 days. Optional `link_id`, `post_id`, and strict `TrackingNetwork` filters are keyword-only. List endpoints additionally accept `cursor` and `limit`; `iter_links`, `iter_posts`, and `iter_sources` preserve every filter while following only `meta.next_cursor`.
+
+```python
+summary = sdk.tracking_analytics.summary(
+    from_date="2026-08-01",
+    to_date="2026-08-13",
+    network="telegram",
+)
+geo = sdk.tracking_analytics.geo(
+    from_date="2026-08-01",
+    to_date="2026-08-13",
+)
+```
+
+Request network values are a closed canonical literal set. Response `network` fields are plain strings so a newly enabled server network remains decodable. Link/post/target/title and timestamp fields follow the contract's explicit nullability.
+
+Geo countries are available from the first human click. Cities appear only at the server privacy threshold and use a local GeoJSON `FeatureCollection` of `Point` coordinates in `[longitude, latitude]` order, rounded by the API to 0.1°. The SDK performs no remote geolocation and exposes no IP, user agent, visitor fingerprint, or tile URL.
+
+Post tracking remains opt-in. A typed post option has the nested shape below; omitting the post `options` makes the API return canonical `false`/`false` defaults without changing stored author content:
+
+```python
+tracking_options: PostTrackingRequestOptions = {
+    "tracking": {"shorten_links": False, "add_source": False}
+}
+```
+
+The SDK sends this mapping as supplied and does not inject defaults into request bodies.
 
 ## Idempotency and retries
 

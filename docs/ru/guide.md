@@ -37,7 +37,7 @@ Production base URL: `https://vedismm.ru/api/v1`. Пользовательски
 
 ## Сервисы и аргументы вызова
 
-Все 83 операции распределены между 17 сервисами. Имена методов — стабильные snake_case-варианты operation ID:
+Все 94 операции распределены между 19 сервисами. Имена методов — стабильные snake_case-варианты operation ID:
 
 ```python
 created = sdk.posts.create_post_draft(
@@ -59,6 +59,58 @@ Keyword-only аргументы:
 - `timeout` — положительный таймаут вызова.
 
 Низкоуровневый `sdk.call("getMe")` предназначен для универсальных инструментов. В прикладном коде предпочтительны именованные методы.
+
+## Трекинговые ссылки
+
+`tracking_links` покрывает immutable lifecycle: `create`, `list`, `iterate`, `get`, `disable` и `archive`. Destination нельзя обновить; для другого адреса создайте новую ссылку.
+
+```python
+created = sdk.tracking_links.create(
+    {"destination_url": "https://example.com/a?utm_source=kept#fragment"},
+    idempotency_key="tracking-create-1",
+)
+link = created.data["data"]
+
+current = sdk.tracking_links.get(link["id"])
+if current.etag is None:
+    raise RuntimeError("tracking response is missing ETag")
+sdk.tracking_links.archive(link["id"], if_match=current.etag)
+
+for active_link in sdk.tracking_links.iterate(limit=50):
+    print(active_link["short_url"])
+```
+
+`idempotency_key` у `create` и `if_match` у `disable`/`archive` — обязательные keyword-only аргументы. `headers` и `timeout` — необязательные call options. `list` и `iterate` используют существующий opaque cursor и не интерпретируют его содержимое.
+
+## Трекинговая аналитика
+
+У `tracking_analytics` шесть endpoint-ов: `summary`, `timeseries`, `links`, `posts`, `sources` и `geo`. Каждый вызов требует включительные UTC-даты `from_date`/`to_date`; API принимает диапазон не более 366 дней. Необязательные `link_id`, `post_id` и строгий `TrackingNetwork` задаются keyword-only. У list endpoint-ов дополнительно есть `cursor` и `limit`; `iter_links`, `iter_posts` и `iter_sources` сохраняют фильтры и следуют только `meta.next_cursor`.
+
+```python
+summary = sdk.tracking_analytics.summary(
+    from_date="2026-08-01",
+    to_date="2026-08-13",
+    network="telegram",
+)
+geo = sdk.tracking_analytics.geo(
+    from_date="2026-08-01",
+    to_date="2026-08-13",
+)
+```
+
+Сеть запроса ограничена закрытым canonical literal-набором. Поля `network` в ответах остаются обычными строками, поэтому новая включённая на сервере сеть продолжит декодироваться. Nullable поля link/post/target/title и timestamps точно повторяют контракт.
+
+Страна появляется с первого human click. Города показываются только после server privacy threshold и представлены локальной GeoJSON `FeatureCollection` из `Point` в порядке `[longitude, latitude]`, округлённых API до 0,1°. SDK не обращается к внешнему геосервису и не раскрывает IP, User-Agent, visitor fingerprint или tile URL.
+
+Трекинг публикации opt-in. Типизированная опция имеет вложенную форму ниже; если `options` не отправлены, API возвращает канонические defaults `false`/`false`, не меняя сохранённый авторский контент:
+
+```python
+tracking_options: PostTrackingRequestOptions = {
+    "tracking": {"shorten_links": False, "add_source": False}
+}
+```
+
+SDK отправляет mapping как есть и не добавляет defaults в request body.
 
 ## Идемпотентность и retry
 

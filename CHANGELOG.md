@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## Unreleased
+
+- Added typed synchronous and asynchronous Tracking links lifecycle services for create, list, get, disable, and archive; destinations remain immutable and no update method is exposed.
+- Added six typed Tracking analytics endpoints with cursor iterators, strict request networks, open response network values, explicit nullability, and coarse GeoJSON city models.
+- Synchronized all 94 operations and generic protocol capability metadata with canonical API contract 1.1.0 (`08e7b140…e40f8a`).
+- Added nested post `TrackingSettings`; omitted post options keep the server's canonical `shorten_links: false` and `add_source: false` defaults without SDK-side request mutation.
+- Pinned Hatchling below 1.28 so supported Twine 6 tooling receives compatible Core Metadata 2.4 artifacts rather than Metadata 2.5.
+
 ## 0.1.1 - 2026-07-20
 
 - Send the same authenticated credential through `Authorization: Bearer` and the managed `X-API-Token` proxy fallback.

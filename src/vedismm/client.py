@@ -12,12 +12,16 @@ from email.utils import parsedate_to_datetime
 from typing import (
     Any,
     Callable,
+    Literal,
+    TypedDict,
     TypeVar,
     Union,
+    overload,
 )
 from urllib.parse import quote, urlencode, urlsplit, urlunsplit
 
 import httpx
+from typing_extensions import Unpack
 
 from .errors import (
     ApiError,
@@ -32,7 +36,17 @@ from .errors import (
     redact_value,
 )
 from .operations import OPERATIONS, Operation, OperationId
-from .types import ApiResult
+from .types import (
+    ApiResult,
+    TrackingAnalyticsGeoResponse,
+    TrackingAnalyticsLinkListResponse,
+    TrackingAnalyticsPostListResponse,
+    TrackingAnalyticsSourceListResponse,
+    TrackingAnalyticsSummaryResponse,
+    TrackingAnalyticsTimeseriesResponse,
+    TrackingLinkListResponse,
+    TrackingLinkResponse,
+)
 
 DEFAULT_BASE_URL = "https://vedismm.ru/api/v1"
 _UNSET = object()
@@ -49,6 +63,40 @@ Sleep = Callable[[float], None]
 AsyncSleep = Callable[[float], Awaitable[None]]
 _SyncClientT = TypeVar("_SyncClientT", bound="VediSMMClient")
 _AsyncClientT = TypeVar("_AsyncClientT", bound="AsyncVediSMMClient")
+
+
+class TrackingOperationResponseMap(TypedDict):
+    archiveTrackingLink: TrackingLinkResponse
+    createTrackingLink: TrackingLinkResponse
+    disableTrackingLink: TrackingLinkResponse
+    getTrackingAnalyticsGeo: TrackingAnalyticsGeoResponse
+    getTrackingAnalyticsSummary: TrackingAnalyticsSummaryResponse
+    getTrackingAnalyticsTimeseries: TrackingAnalyticsTimeseriesResponse
+    getTrackingLink: TrackingLinkResponse
+    listTrackingAnalyticsLinks: TrackingAnalyticsLinkListResponse
+    listTrackingAnalyticsPosts: TrackingAnalyticsPostListResponse
+    listTrackingAnalyticsSources: TrackingAnalyticsSourceListResponse
+    listTrackingLinks: TrackingLinkListResponse
+
+
+_TrackingLinkOperationId = Literal[
+    "archiveTrackingLink",
+    "createTrackingLink",
+    "disableTrackingLink",
+    "getTrackingLink",
+]
+
+
+class _CallOptions(TypedDict, total=False):
+    path: Mapping[str, str | int]
+    query: Query
+    json: Any
+    content: str | bytes
+    files: Mapping[str, Any]
+    headers: Mapping[str, str]
+    idempotency_key: str
+    if_match: str
+    timeout: float
 
 
 def _positive(name: str, value: int | float, *, allow_zero: bool = False) -> float:
@@ -329,6 +377,51 @@ class VediSMMClient:
             raise ConfigurationError("access token is empty or invalid")
         return token
 
+    @overload
+    def call(
+        self, operation_id: _TrackingLinkOperationId, **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingLinkResponse]: ...
+
+    @overload
+    def call(
+        self, operation_id: Literal["listTrackingLinks"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingLinkListResponse]: ...
+
+    @overload
+    def call(
+        self, operation_id: Literal["getTrackingAnalyticsSummary"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsSummaryResponse]: ...
+
+    @overload
+    def call(
+        self,
+        operation_id: Literal["getTrackingAnalyticsTimeseries"],
+        **kwargs: Unpack[_CallOptions],
+    ) -> ApiResult[TrackingAnalyticsTimeseriesResponse]: ...
+
+    @overload
+    def call(
+        self, operation_id: Literal["listTrackingAnalyticsLinks"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsLinkListResponse]: ...
+
+    @overload
+    def call(
+        self, operation_id: Literal["listTrackingAnalyticsPosts"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsPostListResponse]: ...
+
+    @overload
+    def call(
+        self, operation_id: Literal["listTrackingAnalyticsSources"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsSourceListResponse]: ...
+
+    @overload
+    def call(
+        self, operation_id: Literal["getTrackingAnalyticsGeo"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsGeoResponse]: ...
+
+    @overload
+    def call(self, operation_id: OperationId, **kwargs: Unpack[_CallOptions]) -> ApiResult[Any]: ...
+
     def call(
         self,
         operation_id: OperationId,
@@ -507,6 +600,53 @@ class AsyncVediSMMClient:
         if not isinstance(token, str) or not token or "\r" in token or "\n" in token:
             raise ConfigurationError("access token is empty or invalid")
         return token
+
+    @overload
+    async def call(
+        self, operation_id: _TrackingLinkOperationId, **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingLinkResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: Literal["listTrackingLinks"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingLinkListResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: Literal["getTrackingAnalyticsSummary"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsSummaryResponse]: ...
+
+    @overload
+    async def call(
+        self,
+        operation_id: Literal["getTrackingAnalyticsTimeseries"],
+        **kwargs: Unpack[_CallOptions],
+    ) -> ApiResult[TrackingAnalyticsTimeseriesResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: Literal["listTrackingAnalyticsLinks"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsLinkListResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: Literal["listTrackingAnalyticsPosts"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsPostListResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: Literal["listTrackingAnalyticsSources"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsSourceListResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: Literal["getTrackingAnalyticsGeo"], **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[TrackingAnalyticsGeoResponse]: ...
+
+    @overload
+    async def call(
+        self, operation_id: OperationId, **kwargs: Unpack[_CallOptions]
+    ) -> ApiResult[Any]: ...
 
     async def call(
         self,

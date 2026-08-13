@@ -1,11 +1,29 @@
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator, Mapping
 from types import MappingProxyType
 from typing import Any, Callable, cast
 
 from .client import AsyncVediSMMClient, VediSMMClient
+from .helpers import paginate, paginate_async
 from .operations import OperationId
-from .types import ApiResult
+from .types import (
+    ApiResult,
+    TrackingAnalyticsGeoResponse,
+    TrackingAnalyticsLinkListResponse,
+    TrackingAnalyticsLinkRow,
+    TrackingAnalyticsPostListResponse,
+    TrackingAnalyticsPostRow,
+    TrackingAnalyticsSourceListResponse,
+    TrackingAnalyticsSourceRow,
+    TrackingAnalyticsSummaryResponse,
+    TrackingAnalyticsTimeseriesResponse,
+    TrackingLink,
+    TrackingLinkCreateRequest,
+    TrackingLinkListResponse,
+    TrackingLinkResponse,
+    TrackingNetwork,
+)
 
 
 def _frozen(values: dict[str, str]) -> MappingProxyType[str, str]:
@@ -133,6 +151,25 @@ SERVICE_OPERATIONS = MappingProxyType(
                 "list_analytics_posts": "listAnalyticsPosts",
             }
         ),
+        "tracking_links": _frozen(
+            {
+                "archive": "archiveTrackingLink",
+                "create": "createTrackingLink",
+                "disable": "disableTrackingLink",
+                "get": "getTrackingLink",
+                "list": "listTrackingLinks",
+            }
+        ),
+        "tracking_analytics": _frozen(
+            {
+                "geo": "getTrackingAnalyticsGeo",
+                "summary": "getTrackingAnalyticsSummary",
+                "timeseries": "getTrackingAnalyticsTimeseries",
+                "links": "listTrackingAnalyticsLinks",
+                "posts": "listTrackingAnalyticsPosts",
+                "sources": "listTrackingAnalyticsSources",
+            }
+        ),
         "webhooks": _frozen(
             {
                 "create_webhook": "createWebhook",
@@ -195,6 +232,443 @@ class _AsyncService:
         return sorted(set(super().__dir__()) | set(self._operations))
 
 
+class _TrackingLinksService(_SyncService):
+    def create(
+        self,
+        request: TrackingLinkCreateRequest,
+        *,
+        idempotency_key: str,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            self._client.call(
+                "createTrackingLink",
+                json=dict(request),
+                idempotency_key=idempotency_key,
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkListResponse]:
+        return cast(
+            ApiResult[TrackingLinkListResponse],
+            self._client.call(
+                "listTrackingLinks",
+                query=_page_query(cursor=cursor, limit=limit),
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    def iterate(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> Iterator[TrackingLink]:
+        return cast(
+            Iterator[TrackingLink],
+            paginate(
+                self._client,
+                "listTrackingLinks",
+                query=_page_query(cursor=cursor, limit=limit),
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    def get(
+        self,
+        id: int,
+        *,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            self._client.call("getTrackingLink", path={"id": id}, headers=headers, timeout=timeout),
+        )
+
+    def disable(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            self._client.call(
+                "disableTrackingLink",
+                path={"id": id},
+                if_match=if_match,
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    def archive(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            self._client.call(
+                "archiveTrackingLink",
+                path={"id": id},
+                if_match=if_match,
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+
+class _AsyncTrackingLinksService(_AsyncService):
+    async def create(
+        self,
+        request: TrackingLinkCreateRequest,
+        *,
+        idempotency_key: str,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            await self._client.call(
+                "createTrackingLink",
+                json=dict(request),
+                idempotency_key=idempotency_key,
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    async def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkListResponse]:
+        return cast(
+            ApiResult[TrackingLinkListResponse],
+            await self._client.call(
+                "listTrackingLinks",
+                query=_page_query(cursor=cursor, limit=limit),
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    def iterate(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> AsyncIterator[TrackingLink]:
+        return cast(
+            AsyncIterator[TrackingLink],
+            paginate_async(
+                self._client,
+                "listTrackingLinks",
+                query=_page_query(cursor=cursor, limit=limit),
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    async def get(
+        self,
+        id: int,
+        *,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            await self._client.call(
+                "getTrackingLink", path={"id": id}, headers=headers, timeout=timeout
+            ),
+        )
+
+    async def disable(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            await self._client.call(
+                "disableTrackingLink",
+                path={"id": id},
+                if_match=if_match,
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+    async def archive(
+        self,
+        id: int,
+        *,
+        if_match: str,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[TrackingLinkResponse]:
+        return cast(
+            ApiResult[TrackingLinkResponse],
+            await self._client.call(
+                "archiveTrackingLink",
+                path={"id": id},
+                if_match=if_match,
+                headers=headers,
+                timeout=timeout,
+            ),
+        )
+
+
+def _page_query(*, cursor: str | None = None, limit: int | None = None) -> dict[str, Any]:
+    query: dict[str, Any] = {}
+    if cursor is not None:
+        query["cursor"] = cursor
+    if limit is not None:
+        query["limit"] = limit
+    return query
+
+
+def _tracking_query(
+    from_date: str,
+    to_date: str,
+    *,
+    link_id: int | None = None,
+    post_id: int | None = None,
+    network: TrackingNetwork | None = None,
+    cursor: str | None = None,
+    limit: int | None = None,
+) -> dict[str, Any]:
+    query = {"from": from_date, "to": to_date}
+    for name, value in (
+        ("link_id", link_id),
+        ("post_id", post_id),
+        ("network", network),
+        ("cursor", cursor),
+        ("limit", limit),
+    ):
+        if value is not None:
+            query[name] = value
+    return query
+
+
+class _TrackingAnalyticsService(_SyncService):
+    def _call(
+        self,
+        operation_id: OperationId,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = None,
+        post_id: int | None = None,
+        network: TrackingNetwork | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[Any]:
+        return self._client.call(
+            operation_id,
+            query=_tracking_query(
+                from_date,
+                to_date,
+                link_id=link_id,
+                post_id=post_id,
+                network=network,
+                cursor=cursor,
+                limit=limit,
+            ),
+            headers=headers,
+            timeout=timeout,
+        )
+
+    def summary(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsSummaryResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsSummaryResponse],
+            self._call("getTrackingAnalyticsSummary", **kwargs),
+        )
+
+    def timeseries(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsTimeseriesResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsTimeseriesResponse],
+            self._call("getTrackingAnalyticsTimeseries", **kwargs),
+        )
+
+    def links(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsLinkListResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsLinkListResponse],
+            self._call("listTrackingAnalyticsLinks", **kwargs),
+        )
+
+    def posts(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsPostListResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsPostListResponse],
+            self._call("listTrackingAnalyticsPosts", **kwargs),
+        )
+
+    def sources(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsSourceListResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsSourceListResponse],
+            self._call("listTrackingAnalyticsSources", **kwargs),
+        )
+
+    def geo(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsGeoResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsGeoResponse], self._call("getTrackingAnalyticsGeo", **kwargs)
+        )
+
+    def iter_links(self, **kwargs: Any) -> Iterator[TrackingAnalyticsLinkRow]:
+        query, options = _analytics_iteration_arguments(kwargs)
+        return cast(
+            Iterator[TrackingAnalyticsLinkRow],
+            paginate(self._client, "listTrackingAnalyticsLinks", query=query, **options),
+        )
+
+    def iter_posts(self, **kwargs: Any) -> Iterator[TrackingAnalyticsPostRow]:
+        query, options = _analytics_iteration_arguments(kwargs)
+        return cast(
+            Iterator[TrackingAnalyticsPostRow],
+            paginate(self._client, "listTrackingAnalyticsPosts", query=query, **options),
+        )
+
+    def iter_sources(self, **kwargs: Any) -> Iterator[TrackingAnalyticsSourceRow]:
+        query, options = _analytics_iteration_arguments(kwargs)
+        return cast(
+            Iterator[TrackingAnalyticsSourceRow],
+            paginate(self._client, "listTrackingAnalyticsSources", query=query, **options),
+        )
+
+
+class _AsyncTrackingAnalyticsService(_AsyncService):
+    async def _call(
+        self,
+        operation_id: OperationId,
+        *,
+        from_date: str,
+        to_date: str,
+        link_id: int | None = None,
+        post_id: int | None = None,
+        network: TrackingNetwork | None = None,
+        cursor: str | None = None,
+        limit: int | None = None,
+        headers: Mapping[str, str] | None = None,
+        timeout: float | None = None,
+    ) -> ApiResult[Any]:
+        return await self._client.call(
+            operation_id,
+            query=_tracking_query(
+                from_date,
+                to_date,
+                link_id=link_id,
+                post_id=post_id,
+                network=network,
+                cursor=cursor,
+                limit=limit,
+            ),
+            headers=headers,
+            timeout=timeout,
+        )
+
+    async def summary(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsSummaryResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsSummaryResponse],
+            await self._call("getTrackingAnalyticsSummary", **kwargs),
+        )
+
+    async def timeseries(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsTimeseriesResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsTimeseriesResponse],
+            await self._call("getTrackingAnalyticsTimeseries", **kwargs),
+        )
+
+    async def links(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsLinkListResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsLinkListResponse],
+            await self._call("listTrackingAnalyticsLinks", **kwargs),
+        )
+
+    async def posts(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsPostListResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsPostListResponse],
+            await self._call("listTrackingAnalyticsPosts", **kwargs),
+        )
+
+    async def sources(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsSourceListResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsSourceListResponse],
+            await self._call("listTrackingAnalyticsSources", **kwargs),
+        )
+
+    async def geo(self, **kwargs: Any) -> ApiResult[TrackingAnalyticsGeoResponse]:
+        return cast(
+            ApiResult[TrackingAnalyticsGeoResponse],
+            await self._call("getTrackingAnalyticsGeo", **kwargs),
+        )
+
+    def iter_links(self, **kwargs: Any) -> AsyncIterator[TrackingAnalyticsLinkRow]:
+        query, options = _analytics_iteration_arguments(kwargs)
+        return cast(
+            AsyncIterator[TrackingAnalyticsLinkRow],
+            paginate_async(self._client, "listTrackingAnalyticsLinks", query=query, **options),
+        )
+
+    def iter_posts(self, **kwargs: Any) -> AsyncIterator[TrackingAnalyticsPostRow]:
+        query, options = _analytics_iteration_arguments(kwargs)
+        return cast(
+            AsyncIterator[TrackingAnalyticsPostRow],
+            paginate_async(self._client, "listTrackingAnalyticsPosts", query=query, **options),
+        )
+
+    def iter_sources(self, **kwargs: Any) -> AsyncIterator[TrackingAnalyticsSourceRow]:
+        query, options = _analytics_iteration_arguments(kwargs)
+        return cast(
+            AsyncIterator[TrackingAnalyticsSourceRow],
+            paginate_async(self._client, "listTrackingAnalyticsSources", query=query, **options),
+        )
+
+
+def _analytics_iteration_arguments(
+    kwargs: Mapping[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    values = dict(kwargs)
+    headers = values.pop("headers", None)
+    timeout = values.pop("timeout", None)
+    from_date = cast(str, values.pop("from_date"))
+    to_date = cast(str, values.pop("to_date"))
+    query = _tracking_query(from_date, to_date, **values)
+    return query, {"headers": headers, "timeout": timeout}
+
+
 class VediSMM(VediSMMClient):
     system: _SyncService
     auth: _SyncService
@@ -212,12 +686,20 @@ class VediSMM(VediSMMClient):
     jobs: _SyncService
     calendar: _SyncService
     analytics: _SyncService
+    tracking_links: _TrackingLinksService
+    tracking_analytics: _TrackingAnalyticsService
     webhooks: _SyncService
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         for name, operations in SERVICE_OPERATIONS.items():
-            setattr(self, name, _SyncService(self, operations))
+            if name == "tracking_links":
+                service = _TrackingLinksService(self, operations)
+            elif name == "tracking_analytics":
+                service = _TrackingAnalyticsService(self, operations)
+            else:
+                service = _SyncService(self, operations)
+            setattr(self, name, service)
 
 
 class AsyncVediSMM(AsyncVediSMMClient):
@@ -237,9 +719,17 @@ class AsyncVediSMM(AsyncVediSMMClient):
     jobs: _AsyncService
     calendar: _AsyncService
     analytics: _AsyncService
+    tracking_links: _AsyncTrackingLinksService
+    tracking_analytics: _AsyncTrackingAnalyticsService
     webhooks: _AsyncService
 
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
         for name, operations in SERVICE_OPERATIONS.items():
-            setattr(self, name, _AsyncService(self, operations))
+            if name == "tracking_links":
+                service = _AsyncTrackingLinksService(self, operations)
+            elif name == "tracking_analytics":
+                service = _AsyncTrackingAnalyticsService(self, operations)
+            else:
+                service = _AsyncService(self, operations)
+            setattr(self, name, service)

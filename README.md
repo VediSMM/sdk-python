@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Detailed guide](docs/en/guide.md)
 
-Official typed Python SDK for all 83 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
+Official typed Python SDK for all 94 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
@@ -46,9 +46,27 @@ Public operations such as `sdk.system.ping()` work without a token. The SDK reso
 
 ## Complete API surface
 
-The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 83/83 coverage.
+The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 94/94 coverage.
 
 All service methods accept the transport arguments they need: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match`, and `timeout`. The low-level `call(operation_id, ...)` method remains available for generic tooling.
+
+## Tracking links and analytics
+
+Create an immutable destination with a stable idempotency key. Lifecycle mutations require the current strong ETag; there is intentionally no update method:
+
+```python
+created = sdk.tracking_links.create(
+    {"destination_url": "https://example.com/article"},
+    idempotency_key="campaign-2026-08-13",
+)
+if created.etag is None:
+    raise RuntimeError("tracking response is missing ETag")
+sdk.tracking_links.disable(created.data["data"]["id"], if_match=created.etag)
+```
+
+`tracking_analytics` exposes `summary`, `timeseries`, `links`, `posts`, `sources`, and `geo`. Use `iter_links`, `iter_posts`, and `iter_sources` for cursor traversal. Request networks are restricted to canonical `TrackingNetwork` values, while response network strings remain open for forward compatibility. Geo responses contain country totals and coarse city GeoJSON points; nullable link/post/target/title/timestamp fields remain `None`. Timeseries `date` is always present.
+
+Post tracking is opt-in. `PostTrackingRequestOptions` nests a `TrackingSettings` object with both `shorten_links` and `add_source`; when post options are omitted, the API normalizes both defaults to `false`. The SDK does not mutate the submitted post body.
 
 ## Errors
 

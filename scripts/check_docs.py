@@ -5,11 +5,25 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
-    "README.md": ("Installation", "Errors", "README.ru.md"),
-    "README.ru.md": ("Установка", "Ошибки", "README.md"),
-    "docs/en/guide.md": ("Authentication", "Idempotency", "Webhooks"),
-    "docs/ru/guide.md": ("Аутентификация", "Идемпотентность", "Webhook"),
-    "CHANGELOG.md": ("0.1.1",),
+    "README.md": ("Installation", "Errors", "tracking_links", "tracking_analytics", "README.ru.md"),
+    "README.ru.md": ("Установка", "Ошибки", "tracking_links", "tracking_analytics", "README.md"),
+    "docs/en/guide.md": (
+        "Authentication",
+        "Idempotency",
+        "Tracking links",
+        "Tracking analytics",
+        "GeoJSON",
+        "Webhooks",
+    ),
+    "docs/ru/guide.md": (
+        "Аутентификация",
+        "Идемпотентность",
+        "Трекинговые ссылки",
+        "Трекинговая аналитика",
+        "GeoJSON",
+        "Webhook",
+    ),
+    "CHANGELOG.md": ("0.1.1", "Tracking links", "Tracking analytics"),
     "SECURITY.md": ("support@vedismm.ru",),
     "CONTRIBUTING.md": ("pytest",),
     "LICENSE": ("MIT License",),
