@@ -23,7 +23,7 @@ REQUIRED = {
         "GeoJSON",
         "Webhook",
     ),
-    "CHANGELOG.md": ("0.1.1", "Tracking links", "Tracking analytics"),
+    "CHANGELOG.md": ("0.2.0", "Tracking links", "Tracking analytics"),
     "SECURITY.md": ("support@vedismm.ru",),
     "CONTRIBUTING.md": ("pytest",),
     "LICENSE": ("MIT License",),

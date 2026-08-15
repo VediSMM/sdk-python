@@ -7,14 +7,14 @@
 - Python 3.9–3.13
 - sync и native async на базе `httpx`
 - административных методов нет
-- версия пакета `0.1.1` (до 1.0)
+- версия пакета `0.2.0` (до 1.0)
 
 ## Установка
 
 Первый релиз распространяется из неизменяемого GitHub-тега; публикация в реестр пакетов пока намеренно не выполняется:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.1"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.2.0"
 ```
 
 ## Быстрый старт

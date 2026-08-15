@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## Unreleased
+## 0.2.0 - 2026-08-15
 
 - Added typed synchronous and asynchronous Tracking links lifecycle services for create, list, get, disable, and archive; destinations remain immutable and no update method is exposed.
 - Added six typed Tracking analytics endpoints with cursor iterators, strict request networks, open response network values, explicit nullability, and coarse GeoJSON city models.

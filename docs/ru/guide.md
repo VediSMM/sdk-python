@@ -1,13 +1,13 @@
 # Руководство по VediSMM Python SDK
 
-Руководство относится к официальному пакету `vedismm` версии `0.1.1` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
+Руководство относится к официальному пакету `vedismm` версии `0.2.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
 
 ## Установка
 
 Используйте Python 3.9–3.13 и неизменяемый тег:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.1.1"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.2.0"
 ```
 
 В приложениях фиксируйте тег, а не подвижную ветку.
