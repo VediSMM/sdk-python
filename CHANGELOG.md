@@ -2,6 +2,11 @@
 
 All notable changes to this project are documented here.
 
+## 0.3.0 — 2026-12-03
+
+- Synchronized the public API operation catalog, including projects and agent publication operations.
+- Added calendar readiness, CSV validation and commit, and recovery of individual skipped publication targets.
+
 ## 0.2.0 - 2026-08-15
 
 - Added typed synchronous and asynchronous Tracking links lifecycle services for create, list, get, disable, and archive; destinations remain immutable and no update method is exposed.

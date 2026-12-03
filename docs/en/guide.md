@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.2.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.3.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.2.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.3.0"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -40,7 +40,7 @@ The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must u
 
 ## Named services and call arguments
 
-All 94 operations are exposed through 19 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+All 108 operations are exposed through 21 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
 
 ```python
 created = sdk.posts.create_post_draft(
@@ -241,3 +241,19 @@ Only acknowledge a delivery with `2xx` after the event ID is durably stored. Del
 Constructor controls include `timeout`, `max_retries`, `retry_base_delay`, `max_response_bytes`, and `max_error_bytes`. Defaults are intentionally finite. Redirect following is always disabled and cannot be enabled through SDK configuration.
 
 For tests, inject `httpx.MockTransport`. Do not send production-mutating smoke requests from automated package tests.
+
+
+## Calendar readiness, CSV import, and publishing recovery
+
+| Operation | SDK |
+| --- | --- |
+| Readiness | `sdk.calendar.get_calendar_readiness` |
+| Preview import | `sdk.calendar.preview_calendar_import` |
+| Commit import | `sdk.calendar.commit_calendar_import` |
+| Recover copy | `sdk.jobs.recover_post_target` |
+
+Fetch calendar readiness for the next seven days to see affected posts and the recommended reconnect action for each account. Look at the per-target status and recovery information when a post has multiple destinations. Successful and uncertain targets are excluded from the recovery workflow.
+
+For CSV import, upload image files to private media first and supply a filename-to-media-ID map together with the CSV text. Inspect the preview rows and resolve blocking errors. To schedule the reviewed batch, submit the same input plus `preview_hash` and a fresh `Idempotency-Key`. A changed preview must be reviewed again. Save the key to replay the same submission after a network interruption.
+
+Use the account connection workflow for authorized reconnection. Once repaired, submit the exact skipped `target_id` to the recovery operation. Include the optional post `version` to detect a stale selection. To recover at a later time, provide a future RFC 3339 `scheduled_at`. Check the returned publication job before treating delivery as complete. See the [REST documentation](https://vedismm.ru/docs/api).

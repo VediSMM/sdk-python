@@ -13,8 +13,8 @@ def test_assigns_every_operation_to_exactly_one_snake_case_service_method() -> N
     owned = [operation for methods in SERVICE_OPERATIONS.values() for operation in methods.values()]
     method_names = [name for methods in SERVICE_OPERATIONS.values() for name in methods]
 
-    assert len(owned) == 94
-    assert len(set(owned)) == 94
+    assert len(owned) == 108
+    assert len(set(owned)) == 108
     assert sorted(owned) == sorted(OPERATIONS)
     assert all(name == name.lower() and name.replace("_", "").isalnum() for name in method_names)
 
@@ -280,3 +280,36 @@ def _type_check_result(value: Any) -> Any:
 
 
 assert _type_check_result is not None
+
+
+def test_calendar_csv_and_recovery_route_and_idempotency() -> None:
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, json={"data": {}})
+
+    csv = "scheduled_at,content\n2030-12-04 09:00,Test"
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        sdk = VediSMM(access_token="token", client=client)
+        sdk.calendar.get_calendar_readiness(query={"days": 7})
+        sdk.calendar.preview_calendar_import(json={"csv": csv, "account_ids": [11]})
+        sdk.calendar.commit_calendar_import(
+            json={"csv": csv, "account_ids": [11], "preview_hash": "reviewed"},
+            idempotency_key="batch-1",
+        )
+        sdk.jobs.recover_post_target(
+            path={"id": 41},
+            json={"target_id": 53},
+            idempotency_key="recovery-1",
+        )
+    actual = [
+        (request.url.raw_path.decode(), request.headers.get("idempotency-key"))
+        for request in requests
+    ]
+    assert actual == [
+        ("/api/v1/calendar/readiness?days=7", None),
+        ("/api/v1/calendar/import/preview", None),
+        ("/api/v1/calendar/import/commit", "batch-1"),
+        ("/api/v1/posts/41/recover", "recovery-1"),
+    ]

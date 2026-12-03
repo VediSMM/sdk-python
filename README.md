@@ -2,19 +2,19 @@
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Detailed guide](docs/en/guide.md)
 
-Official typed Python SDK for all 94 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
+Official typed Python SDK for all 108 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.2.0` (pre-1.0)
+- package version `0.3.0` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.2.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.3.0"
 ```
 
 ## Quick start
@@ -46,7 +46,7 @@ Public operations such as `sdk.system.ping()` work without a token. The SDK reso
 
 ## Complete API surface
 
-The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 94/94 coverage.
+The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 108/108 coverage.
 
 All service methods accept the transport arguments they need: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match`, and `timeout`. The low-level `call(operation_id, ...)` method remains available for generic tooling.
 

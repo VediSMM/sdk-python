@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "vedismm"
-version = "0.2.0"
+version = "0.3.0"
 description = "Official Python SDK for VediSMM API v1"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -79,7 +79,7 @@ strict = true
 files = ["src", "tests", "examples"]
 
 [[tool.mypy.overrides]]
-module = ["anyio", "anyio.*", "httpx", "httpx.*"]
+module = ["anyio", "anyio.*", "httpx", "httpx.*", "packaging", "packaging.*"]
 follow_imports = "skip"
 
 [[tool.mypy.overrides]]

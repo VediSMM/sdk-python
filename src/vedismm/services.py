@@ -138,10 +138,36 @@ SERVICE_OPERATIONS = MappingProxyType(
                 "get_publication_job": "getPublicationJob",
                 "list_publication_jobs": "listPublicationJobs",
                 "publish_post": "publishPost",
+                "recover_post_target": "recoverPostTarget",
                 "retry_post_targets": "retryPostTargets",
             }
         ),
-        "calendar": _frozen({"list_calendar_events": "listCalendarEvents"}),
+        "calendar": _frozen(
+            {
+                "list_calendar_events": "listCalendarEvents",
+                "commit_calendar_import": "commitCalendarImport",
+                "get_calendar_readiness": "getCalendarReadiness",
+                "preview_calendar_import": "previewCalendarImport",
+            }
+        ),
+        "projects": _frozen(
+            {
+                "archive_project": "archiveProject",
+                "attach_project_asset": "attachProjectAsset",
+                "create_project": "createProject",
+                "get_project": "getProject",
+                "list_projects": "listProjects",
+                "update_project": "updateProject",
+            }
+        ),
+        "plugin_publications": _frozen(
+            {
+                "create_plugin_publication_draft": "createPluginPublicationDraft",
+                "preflight_plugin_publication": "preflightPluginPublication",
+                "publish_plugin_publication": "publishPluginPublication",
+                "schedule_plugin_publication": "schedulePluginPublication",
+            }
+        ),
         "analytics": _frozen(
             {
                 "get_analytics_audience": "getAnalyticsAudience",
