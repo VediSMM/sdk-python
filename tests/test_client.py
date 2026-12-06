@@ -222,12 +222,19 @@ def test_sync_multipart_upload_streaming_download_and_body_limit() -> None:
         if calls == 1:
             assert request.headers["content-type"].startswith("multipart/form-data; boundary=")
             assert b"tiny.png" in request.content
+            assert b'name="preserve_original"\r\n\r\ntrue' in request.content
             return httpx.Response(201, json={"data": {"id": 9}})
         return httpx.Response(200, content=b"abc", headers={"content-type": "image/png"})
 
     with httpx.Client(transport=httpx.MockTransport(handler)) as http_client:
         sdk = VediSMM(access_token="token", client=http_client)
-        sdk.call("uploadMedia", files={"file": ("tiny.png", b"x", "image/png")})
+        sdk.call(
+            "uploadMedia",
+            files={
+                "file": ("tiny.png", b"x", "image/png"),
+                "preserve_original": (None, "true"),
+            },
+        )
         with sdk.stream("getMediaContent", path={"id": 9}) as streamed:
             assert b"".join(streamed.iter_bytes()) == b"abc"
         assert streamed.is_closed
