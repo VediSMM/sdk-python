@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.4.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.5.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.4.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -40,7 +40,7 @@ The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must u
 
 ## Named services and call arguments
 
-All 108 operations are exposed through 21 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+All 112 operations are exposed through 21 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
 
 ```python
 created = sdk.posts.create_post_draft(

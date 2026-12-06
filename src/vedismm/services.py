@@ -61,6 +61,13 @@ SERVICE_OPERATIONS = MappingProxyType(
                 "revoke_session": "revokeSession",
             }
         ),
+        "agency": _frozen(
+            {
+                "list_agency_clients": "listAgencyClients",
+                "invite_agency_client": "inviteAgencyClient",
+                "revoke_agency_client": "revokeAgencyClient",
+            }
+        ),
         "audit": _frozen({"list_audit_events": "listAuditEvents"}),
         "personal_tokens": _frozen(
             {
@@ -94,6 +101,7 @@ SERVICE_OPERATIONS = MappingProxyType(
         ),
         "accounts": _frozen(
             {
+                "check_comment_attachment_capabilities": "checkCommentAttachmentCapabilities",
                 "disconnect_account": "disconnectAccount",
                 "get_account": "getAccount",
                 "list_accounts": "listAccounts",

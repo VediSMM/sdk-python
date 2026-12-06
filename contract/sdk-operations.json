@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "contract_version": "1.6.0",
-  "contract_sha256": "d3e44415ce57e5ac2155410eacabb6e37f3bb5cfb629c693664814d357265fad",
-  "operation_count": 108,
+  "contract_version": "1.8.0",
+  "contract_sha256": "1d2bde0a12794f32a25a91a5654cd2b872caaba7418c87ec0caa59d4a15ff5a3",
+  "operation_count": 112,
   "operations": [
     {
       "operation_id": "archiveProject",
@@ -132,6 +132,29 @@
         "403",
         "413",
         "415",
+        "422",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated"
+      ]
+    },
+    {
+      "operation_id": "checkCommentAttachmentCapabilities",
+      "method": "post",
+      "path": "/accounts/{id}/comment-attachment-capabilities",
+      "tag": "Accounts",
+      "authenticated": true,
+      "scopes": [
+        "accounts:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
         "422",
         "500"
       ],
@@ -1284,6 +1307,35 @@
       ]
     },
     {
+      "operation_id": "inviteAgencyClient",
+      "method": "post",
+      "path": "/agency/clients",
+      "tag": "Agency",
+      "authenticated": true,
+      "scopes": [
+        "agency:write"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "202",
+        "400",
+        "401",
+        "403",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500"
+      ],
+      "capabilities": [
+        "async_job",
+        "authenticated"
+      ]
+    },
+    {
       "operation_id": "listAccounts",
       "method": "get",
       "path": "/accounts",
@@ -1304,6 +1356,27 @@
       "capabilities": [
         "authenticated",
         "cursor_pagination"
+      ]
+    },
+    {
+      "operation_id": "listAgencyClients",
+      "method": "get",
+      "path": "/agency/clients",
+      "tag": "Agency",
+      "authenticated": true,
+      "scopes": [
+        "agency:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "401",
+        "403",
+        "422",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated"
       ]
     },
     {
@@ -2161,6 +2234,28 @@
         "async_job",
         "authenticated",
         "idempotency_key"
+      ]
+    },
+    {
+      "operation_id": "revokeAgencyClient",
+      "method": "delete",
+      "path": "/agency/clients/{id}",
+      "tag": "Agency",
+      "authenticated": true,
+      "scopes": [
+        "agency:write"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "204",
+        "401",
+        "403",
+        "404",
+        "409",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated"
       ]
     },
     {
