@@ -1,13 +1,13 @@
 # Руководство по VediSMM Python SDK
 
-Руководство относится к официальному пакету `vedismm` версии `0.4.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
+Руководство относится к официальному пакету `vedismm` версии `0.5.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
 
 ## Установка
 
 Используйте Python 3.9–3.13 и неизменяемый тег:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.4.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
 ```
 
 В приложениях фиксируйте тег, а не подвижную ветку.
@@ -37,7 +37,7 @@ Production base URL: `https://vedismm.ru/api/v1`. Пользовательски
 
 ## Сервисы и аргументы вызова
 
-Все 108 операции распределены между 21 сервисами. Имена методов — стабильные snake_case-варианты operation ID:
+Все 112 операции распределены между 21 сервисами. Имена методов — стабильные snake_case-варианты operation ID:
 
 ```python
 created = sdk.posts.create_post_draft(

@@ -2,19 +2,19 @@
 
 [English](README.md) · [Документация API](https://vedismm.ru/docs/api) · [Подробное руководство](docs/ru/guide.md)
 
-Официальный типизированный Python SDK для всех 108 пользовательских операций VediSMM API v1. В комплекте синхронный и нативный асинхронный клиенты, неизменяемые трекинговые ссылки, аналитика кликов, cursor-пагинация, ожидание задач публикации, потоковая загрузка медиа, идемпотентность и безопасная проверка webhook-подписей.
+Официальный типизированный Python SDK для всех 112 пользовательских операций VediSMM API v1. В комплекте синхронный и нативный асинхронный клиенты, неизменяемые трекинговые ссылки, аналитика кликов, cursor-пагинация, ожидание задач публикации, потоковая загрузка медиа, идемпотентность и безопасная проверка webhook-подписей.
 
 - Python 3.9–3.13
 - sync и native async на базе `httpx`
 - административных методов нет
-- версия пакета `0.4.0` (до 1.0)
+- версия пакета `0.5.0` (до 1.0)
 
 ## Установка
 
 Первый релиз распространяется из неизменяемого GitHub-тега; публикация в реестр пакетов пока намеренно не выполняется:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.4.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
 ```
 
 ## Быстрый старт
@@ -46,7 +46,7 @@ async with AsyncVediSMM(access_token=os.environ["VEDISMM_TOKEN"]) as sdk:
 
 ## Полный интерфейс API
 
-Доступны сервисы `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics` и `webhooks`. Каждая операция API принадлежит ровно одному именованному snake_case-методу; CI проверяет точное покрытие 108/108.
+Доступны сервисы `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics` и `webhooks`. Каждая операция API принадлежит ровно одному именованному snake_case-методу; CI проверяет точное покрытие 112/112.
 
 Методы принимают нужные транспортные параметры: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match` и `timeout`. Для универсальных интеграций доступен низкоуровневый `call(operation_id, ...)`.
 
@@ -107,3 +107,7 @@ MIT. См. [LICENSE](LICENSE).
 Чтобы сохранить исходные байты и метаданные в медиатеке ВедиSMM, укажите текстовое поле `preserve_original=true` в multipart-запросе.
 
 В параметре `files` добавьте `"preserve_original": (None, "true")` рядом с файлом, чтобы HTTPX передал текстовую часть.
+
+## Агентские клиенты
+
+Операции `listAgencyClients`, `inviteAgencyClient` и `revokeAgencyClient` входят в сервис агентства и работают с `agency:read` / `agency:write`. Клиент подтверждает приглашение в веб-кабинете.
