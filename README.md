@@ -7,14 +7,14 @@ Official typed Python SDK for all 108 operations of the user-facing VediSMM API 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.3.0` (pre-1.0)
+- package version `0.4.0` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.3.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.4.0"
 ```
 
 ## Quick start
@@ -99,3 +99,11 @@ See the [English guide](docs/en/guide.md) or [Russian guide](docs/ru/guide.md) f
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Photos in a VK first comment
+
+Upload JPEG or PNG images with the media upload operation. Pass up to ten media IDs in `first_comment_media_ids` in the JSON body for creating or updating a draft. Use `media_ids` for the post body. Select at least one VK wall destination with native photo upload available and optionally set `first_comment`. VK may process photos during upload. Other eligible destinations receive the text comment. For an update, an empty list clears the images and omission preserves them.
+
+To retain original bytes and metadata in VediSMM storage, set the text multipart field `preserve_original` to `true`.
+
+In `files`, use `"preserve_original": (None, "true")` alongside the actual file so HTTPX writes a text part.
