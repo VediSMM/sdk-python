@@ -24,7 +24,11 @@ from .types import (
     CursorMeta,
     JSONPrimitive,
     JSONValue,
+    PluginDraftRequest,
+    PostConstraintRequest,
+    PostCreateRequest,
     PostTrackingRequestOptions,
+    PostUpdateRequest,
     TrackingAnalyticsFilter,
     TrackingAnalyticsGeo,
     TrackingAnalyticsGeoResponse,
@@ -53,6 +57,7 @@ from .types import (
     TrackingNetwork,
     TrackingSettings,
     TrackingSourceType,
+    VkPhotoLayout,
 )
 from .webhooks import verify_webhook_signature, verify_webhook_signature_async
 
@@ -72,7 +77,11 @@ __all__ = [
     "RedirectError",
     "SERVICE_OPERATIONS",
     "TimeoutError",
+    "PluginDraftRequest",
+    "PostConstraintRequest",
+    "PostCreateRequest",
     "PostTrackingRequestOptions",
+    "PostUpdateRequest",
     "TrackingAnalyticsFilter",
     "TrackingAnalyticsGeo",
     "TrackingAnalyticsGeoResponse",
@@ -102,6 +111,7 @@ __all__ = [
     "TrackingOperationResponseMap",
     "TrackingSettings",
     "TrackingSourceType",
+    "VkPhotoLayout",
     "TransportError",
     "VediSMM",
     "VediSMMClient",
@@ -115,4 +125,4 @@ __all__ = [
     "wait_for_job",
     "wait_for_job_async",
 ]
-__version__ = "0.5.0"
+__version__ = "0.6.0"

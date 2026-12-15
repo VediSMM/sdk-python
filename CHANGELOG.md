@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.0] - 2026-12-15
+
+- Added optional `vk_photo_layout` for VK community posts in drafts, updates, constraint checks and plugin drafts. Omitting it on PATCH preserves the saved layout.
+- The public `VkPhotoLayout` literal and request models work with both synchronous and asynchronous clients.
+- Synchronized all 112 operations with OpenAPI 1.9.0.
+
 ## [0.5.0] - 2026-12-07
 
 - Added agency client listing, invitation delivery and revocation.

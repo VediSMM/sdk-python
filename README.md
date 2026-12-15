@@ -7,14 +7,14 @@ Official typed Python SDK for all 112 operations of the user-facing VediSMM API 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.5.0` (pre-1.0)
+- package version `0.6.0` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.6.0"
 ```
 
 ## Quick start
@@ -76,7 +76,7 @@ Catch the narrowest useful error type:
 from vedismm import ApiError, RateLimitError
 
 try:
-    sdk.posts.get_post(path={"post_id": post_id})
+    sdk.posts.get_post(path={"id": post_id})
 except RateLimitError as error:
     print(error.retry_after, error.request_id)
 except ApiError as error:
@@ -99,6 +99,10 @@ See the [English guide](docs/en/guide.md) or [Russian guide](docs/ru/guide.md) f
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Photo layout for VK community posts
+
+For a regular VK community post with 2–10 photos and no other media, send `vk_photo_layout` alongside `media_ids`. Use `"grid"` for a grid or `"carousel"` for the default carousel. Omit the field on PATCH to keep the saved choice. This setting has no effect on stories, personal pages or other networks.
 
 ## Photos in a VK first comment
 
