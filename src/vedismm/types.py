@@ -53,6 +53,45 @@ class PostTrackingRequestOptions(TypedDict):
     tracking: TrackingSettings
 
 
+VkPhotoLayout = Literal["carousel", "grid"]
+_NullableLink = Optional[str]  # Evaluated by typing.get_type_hints on Python 3.9.
+
+
+class _PostFields(TypedDict, total=False):
+    content: str
+    link: _NullableLink
+    account_ids: list[int]
+    group_ids: list[int]
+    media_ids: list[int]
+    vk_photo_layout: VkPhotoLayout
+    content_overrides: dict[str, str]
+    append_signature: bool
+    first_comment: str
+    first_comment_attachment_mode: Literal["photo", "document"]
+    first_comment_media_ids: list[int]
+
+
+class PostConstraintRequest(_PostFields, total=False):
+    format: Literal["post", "story"]
+
+
+class _DraftFields(_PostFields, total=False):
+    title: str
+    options: PostTrackingRequestOptions
+
+
+class PostCreateRequest(_DraftFields, total=False):
+    format: Literal["post", "story"]
+
+
+class PostUpdateRequest(PostCreateRequest):
+    """Omit vk_photo_layout on PATCH to keep the current layout."""
+
+
+class PluginDraftRequest(_DraftFields):
+    project_id: str
+
+
 class TrackingLinkCreateRequest(TypedDict):
     destination_url: str
 

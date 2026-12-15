@@ -7,14 +7,14 @@
 - Python 3.9–3.13
 - sync и native async на базе `httpx`
 - административных методов нет
-- версия пакета `0.5.0` (до 1.0)
+- версия пакета `0.6.0` (до 1.0)
 
 ## Установка
 
 Первый релиз распространяется из неизменяемого GitHub-тега; публикация в реестр пакетов пока намеренно не выполняется:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.6.0"
 ```
 
 ## Быстрый старт
@@ -76,7 +76,7 @@ sdk.tracking_links.disable(created.data["data"]["id"], if_match=created.etag)
 from vedismm import ApiError, RateLimitError
 
 try:
-    sdk.posts.get_post(path={"post_id": post_id})
+    sdk.posts.get_post(path={"id": post_id})
 except RateLimitError as error:
     print(error.retry_after, error.request_id)
 except ApiError as error:
@@ -99,6 +99,10 @@ except ApiError as error:
 ## Лицензия
 
 MIT. См. [LICENSE](LICENSE).
+
+## Раскладка фотографий в сообществе ВКонтакте
+
+Для обычной записи с 2–10 фотографиями без других медиа передайте `vk_photo_layout` на одном уровне с `media_ids`. Значение `"grid"` включает сетку, `"carousel"` — карусель по умолчанию. Если пропустить поле в PATCH, сохранится прежний выбор. Настройка не влияет на истории, личные страницы и другие соцсети.
 
 ## Фото в первом комментарии ВКонтакте
 

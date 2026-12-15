@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.5.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.6.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.6.0"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -40,21 +40,21 @@ The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must u
 
 ## Named services and call arguments
 
-All 112 operations are exposed through 21 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+All 112 operations are exposed through 22 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
 
 ```python
 created = sdk.posts.create_post_draft(
     idempotency_key="draft-2026-07-19-0001",
-    json={"content": {"text": "Hello"}, "account_ids": [42]},
+    json={"content": "Hello", "account_ids": [42]},
 )
 post_id = created.data["data"]["id"]
 
-post = sdk.posts.get_post(path={"post_id": post_id})
+post = sdk.posts.get_post(path={"id": post_id})
 ```
 
 Transport arguments are keyword-only:
 
-- `path`: values for placeholders such as `post_id`; values are percent-encoded.
+- `path`: values for placeholders such as `id`; values are percent-encoded.
 - `query`: strings, numbers, booleans, `None`, or sequences; repeated values become repeated query keys.
 - `json`, `content`, `files`: mutually exclusive request body forms.
 - `headers`: additional non-protected headers. Authentication, host, content length, idempotency, and ETag headers cannot be overridden through this mapping.
@@ -63,6 +63,27 @@ Transport arguments are keyword-only:
 - `timeout`: positive per-call timeout in seconds.
 
 Generic tools may call `sdk.call("getMe")`. Application code should prefer named services so operation ownership is visible in code completion.
+
+## Photo layout for VK community posts
+
+For a regular VK community post with 2–10 photos and no other media, send `vk_photo_layout` alongside `media_ids`. Use `"grid"` for a grid or `"carousel"` for the default carousel. Omit the field on PATCH to keep the saved choice. This setting has no effect on stories, personal pages or other networks.
+
+Use a connected community account ID and the IDs of two uploaded photos. The example checks the constraints and saves a draft without publishing it.
+
+```python
+from vedismm import PostConstraintRequest, new_idempotency_key
+
+photos: PostConstraintRequest = {
+    "account_ids": [42],
+    "media_ids": [31, 32],
+    "vk_photo_layout": "grid",
+}
+sdk.posts.check_post_constraints(json=photos)
+saved = sdk.posts.create_post_draft(json=photos, idempotency_key=new_idempotency_key())
+print(saved.data["data"]["options"]["vk_photo_layout"])
+```
+
+Use `update_post_draft` with the current ETag and `{"vk_photo_layout": "carousel"}` to switch back. For `create_plugin_publication_draft`, add `project_id` to the request. The saved post returns `data.options.vk_photo_layout`. Review `data.vk_photo_layout` in the response from `preflight_plugin_publication` before approving the publication.
 
 ## Tracking links
 
@@ -125,7 +146,7 @@ from vedismm import new_idempotency_key
 
 key = new_idempotency_key()
 result = sdk.jobs.publish_post(
-    path={"post_id": post_id},
+    path={"id": post_id},
     idempotency_key=key,
     json={},
 )
@@ -169,7 +190,7 @@ Publishing returns a durable job. Poll it with a finite timeout:
 from vedismm import wait_for_job
 
 accepted = sdk.jobs.publish_post(
-    path={"post_id": post_id},
+    path={"id": post_id},
     idempotency_key=new_idempotency_key(),
     json={},
 )

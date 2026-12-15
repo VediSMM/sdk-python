@@ -1,13 +1,13 @@
 # Руководство по VediSMM Python SDK
 
-Руководство относится к официальному пакету `vedismm` версии `0.5.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
+Руководство относится к официальному пакету `vedismm` версии `0.6.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
 
 ## Установка
 
 Используйте Python 3.9–3.13 и неизменяемый тег:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.5.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.6.0"
 ```
 
 В приложениях фиксируйте тег, а не подвижную ветку.
@@ -37,15 +37,15 @@ Production base URL: `https://vedismm.ru/api/v1`. Пользовательски
 
 ## Сервисы и аргументы вызова
 
-Все 112 операции распределены между 21 сервисами. Имена методов — стабильные snake_case-варианты operation ID:
+В SDK 112 операций и 22 сервиса. Имена методов — стабильные snake_case-варианты operation ID:
 
 ```python
 created = sdk.posts.create_post_draft(
     idempotency_key="draft-2026-07-19-0001",
-    json={"content": {"text": "Привет"}, "account_ids": [42]},
+    json={"content": "Привет", "account_ids": [42]},
 )
 post_id = created.data["data"]["id"]
-post = sdk.posts.get_post(path={"post_id": post_id})
+post = sdk.posts.get_post(path={"id": post_id})
 ```
 
 Keyword-only аргументы:
@@ -59,6 +59,27 @@ Keyword-only аргументы:
 - `timeout` — положительный таймаут вызова.
 
 Низкоуровневый `sdk.call("getMe")` предназначен для универсальных инструментов. В прикладном коде предпочтительны именованные методы.
+
+## Раскладка фотографий в сообществе ВКонтакте
+
+Для обычной записи с 2–10 фотографиями без других медиа передайте `vk_photo_layout` на одном уровне с `media_ids`. Значение `"grid"` включает сетку, `"carousel"` — карусель по умолчанию. Если пропустить поле в PATCH, сохранится прежний выбор. Настройка не влияет на истории, личные страницы и другие соцсети.
+
+Подставьте ID подключённого сообщества и двух загруженных фотографий. Пример проверяет ограничения и сохраняет черновик без публикации.
+
+```python
+from vedismm import PostConstraintRequest, new_idempotency_key
+
+photos: PostConstraintRequest = {
+    "account_ids": [42],
+    "media_ids": [31, 32],
+    "vk_photo_layout": "grid",
+}
+sdk.posts.check_post_constraints(json=photos)
+saved = sdk.posts.create_post_draft(json=photos, idempotency_key=new_idempotency_key())
+print(saved.data["data"]["options"]["vk_photo_layout"])
+```
+
+Чтобы вернуть карусель, вызовите `update_post_draft` с актуальным ETag и телом `{"vk_photo_layout": "carousel"}`. Для `create_plugin_publication_draft` добавьте в запрос `project_id`. В сохранённой записи раскладка доступна в `data.options.vk_photo_layout`. Перед подтверждением публикации проверьте поле `data.vk_photo_layout` в ответе `preflight_plugin_publication`.
 
 ## Трекинговые ссылки
 
@@ -120,7 +141,7 @@ SDK отправляет mapping как есть и не добавляет defa
 from vedismm import new_idempotency_key
 
 result = sdk.jobs.publish_post(
-    path={"post_id": post_id},
+    path={"id": post_id},
     idempotency_key=new_idempotency_key(),
     json={},
 )
@@ -164,7 +185,7 @@ for account in paginate(sdk, "listAccounts", query={"limit": 50}):
 from vedismm import wait_for_job
 
 accepted = sdk.jobs.publish_post(
-    path={"post_id": post_id},
+    path={"id": post_id},
     idempotency_key=new_idempotency_key(),
     json={},
 )
