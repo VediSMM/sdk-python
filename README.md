@@ -2,19 +2,19 @@
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Detailed guide](docs/en/guide.md)
 
-Official typed Python SDK for all 112 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
+Official typed Python SDK for all 117 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.6.0` (pre-1.0)
+- package version `0.7.0` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.6.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.7.0"
 ```
 
 ## Quick start
@@ -46,7 +46,7 @@ Public operations such as `sdk.system.ping()` work without a token. The SDK reso
 
 ## Complete API surface
 
-The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 112/112 coverage.
+The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 117/117 coverage.
 
 All service methods accept the transport arguments they need: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match`, and `timeout`. The low-level `call(operation_id, ...)` method remains available for generic tooling.
 
@@ -115,3 +115,13 @@ In `files`, use `"preserve_original": (None, "true")` alongside the actual file 
 ## Agency clients
 
 The agency service exposes `listAgencyClients`, `inviteAgencyClient` and `revokeAgencyClient` using `agency:read` / `agency:write`. Clients confirm invitations in the web dashboard.
+
+## Share a VK community post to stories
+
+Send `{"account_ids":[42],"content":"News","vk_story":true}` to `POST /posts/constraints` before creating a draft. Replace 42 with a connected VK community account ID. The same optional top-level boolean works for creating or updating a post and for plugin drafts. It defaults to false. On PATCH, omit it to preserve the choice or send false to clear it. Review `options.vk_story` on a post and `vk_story` in preflight before confirming.
+
+After each successful community wall post, a separate story links to that post. It uses the first photo or MP4 attachment, or a text card if there is no media. This includes scheduled posts. Check the story separately if it fails. Do not republish the wall post. Personal pages and standalone stories are excluded.
+
+Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
+
+[All 117 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.

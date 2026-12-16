@@ -19,6 +19,8 @@ from vedismm import (
 def test_vk_photo_layout_is_optional_on_all_request_models() -> None:
     assert get_args(VkPhotoLayout) == ("carousel", "grid")
     for model in (PostConstraintRequest, PostCreateRequest, PostUpdateRequest, PluginDraftRequest):
+        assert get_type_hints(model)["vk_story"] is bool
+        assert "vk_story" in model.__optional_keys__
         assert get_type_hints(model)["vk_photo_layout"] == VkPhotoLayout
         assert "vk_photo_layout" in model.__optional_keys__
     assert PluginDraftRequest.__required_keys__ == frozenset({"project_id"})
@@ -34,15 +36,17 @@ def test_vk_photo_layout_is_sent_at_top_level_and_omitted_on_unrelated_patch() -
     photos: PostConstraintRequest = {
         "account_ids": [2],
         "media_ids": [31, 32],
+        "vk_story": True,
         "vk_photo_layout": "grid",
     }
     draft: PostCreateRequest = {
         "title": "Album",
         "account_ids": [2],
         "media_ids": [31, 32],
+        "vk_story": True,
         "vk_photo_layout": "grid",
     }
-    patch: PostUpdateRequest = {"vk_photo_layout": "carousel"}
+    patch: PostUpdateRequest = {"vk_photo_layout": "carousel", "vk_story": False}
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         sdk = VediSMM(access_token="token", client=client)
         sdk.posts.check_post_constraints(json=photos)
@@ -54,7 +58,7 @@ def test_vk_photo_layout_is_sent_at_top_level_and_omitted_on_unrelated_patch() -
         ("POST", "/api/v1/posts/constraints", photos),
         ("POST", "/api/v1/posts", draft),
         ("PATCH", "/api/v1/posts/7", {"title": "New"}),
-        ("PATCH", "/api/v1/posts/7", {"vk_photo_layout": "carousel"}),
+        ("PATCH", "/api/v1/posts/7", {"vk_photo_layout": "carousel", "vk_story": False}),
     ]
 
 
@@ -71,6 +75,7 @@ async def test_plugin_preflight_reads_layout_from_the_saved_draft() -> None:
         "project_id": "00000000-0000-4000-8000-000000000001",
         "account_ids": [2],
         "media_ids": [31, 32],
+        "vk_story": True,
         "vk_photo_layout": "grid",
     }
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:

@@ -57,6 +57,7 @@ from .types import (
     TrackingNetwork,
     TrackingSettings,
     TrackingSourceType,
+    VkPhotoCrop,
     VkPhotoLayout,
 )
 from .webhooks import verify_webhook_signature, verify_webhook_signature_async
@@ -111,6 +112,7 @@ __all__ = [
     "TrackingOperationResponseMap",
     "TrackingSettings",
     "TrackingSourceType",
+    "VkPhotoCrop",
     "VkPhotoLayout",
     "TransportError",
     "VediSMM",
@@ -125,4 +127,4 @@ __all__ = [
     "wait_for_job",
     "wait_for_job_async",
 ]
-__version__ = "0.6.0"
+__version__ = "0.7.0"

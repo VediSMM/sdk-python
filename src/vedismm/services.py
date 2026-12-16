@@ -176,12 +176,21 @@ SERVICE_OPERATIONS = MappingProxyType(
                 "schedule_plugin_publication": "schedulePluginPublication",
             }
         ),
+        "mobile": _frozen(
+            {
+                "get_mobile_activity": "getMobileActivity",
+                "get_mobile_thread": "getMobileThread",
+                "list_mobile_comments": "listMobileComments",
+                "respond_mobile_thread": "respondMobileThread",
+            }
+        ),
         "analytics": _frozen(
             {
                 "get_analytics_audience": "getAnalyticsAudience",
                 "get_analytics_networks": "getAnalyticsNetworks",
                 "get_analytics_summary": "getAnalyticsSummary",
                 "get_analytics_timeseries": "getAnalyticsTimeseries",
+                "list_analytics_vk_posts": "listAnalyticsVkPosts",
                 "list_analytics_posts": "listAnalyticsPosts",
             }
         ),
@@ -720,6 +729,7 @@ class VediSMM(VediSMMClient):
     jobs: _SyncService
     calendar: _SyncService
     analytics: _SyncService
+    mobile: _SyncService
     tracking_links: _TrackingLinksService
     tracking_analytics: _TrackingAnalyticsService
     webhooks: _SyncService
@@ -753,6 +763,7 @@ class AsyncVediSMM(AsyncVediSMMClient):
     jobs: _AsyncService
     calendar: _AsyncService
     analytics: _AsyncService
+    mobile: _AsyncService
     tracking_links: _AsyncTrackingLinksService
     tracking_analytics: _AsyncTrackingAnalyticsService
     webhooks: _AsyncService
