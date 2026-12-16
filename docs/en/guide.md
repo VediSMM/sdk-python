@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.6.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.7.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.6.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.7.0"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -40,7 +40,7 @@ The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must u
 
 ## Named services and call arguments
 
-All 112 operations are exposed through 22 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+All 117 operations are exposed through 23 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
 
 ```python
 created = sdk.posts.create_post_draft(
@@ -278,3 +278,13 @@ Fetch calendar readiness for the next seven days to see affected posts and the r
 For CSV import, upload image files to private media first and supply a filename-to-media-ID map together with the CSV text. Inspect the preview rows and resolve blocking errors. To schedule the reviewed batch, submit the same input plus `preview_hash` and a fresh `Idempotency-Key`. A changed preview must be reviewed again. Save the key to replay the same submission after a network interruption.
 
 Use the account connection workflow for authorized reconnection. Once repaired, submit the exact skipped `target_id` to the recovery operation. Include the optional post `version` to detect a stale selection. To recover at a later time, provide a future RFC 3339 `scheduled_at`. Check the returned publication job before treating delivery as complete. See the [REST documentation](https://vedismm.ru/docs/api).
+
+## Share a VK community post to stories
+
+Send `{"account_ids":[42],"content":"News","vk_story":true}` to `POST /posts/constraints` before creating a draft. Replace 42 with a connected VK community account ID. The same optional top-level boolean works for creating or updating a post and for plugin drafts. It defaults to false. On PATCH, omit it to preserve the choice or send false to clear it. Review `options.vk_story` on a post and `vk_story` in preflight before confirming.
+
+After each successful community wall post, a separate story links to that post. It uses the first photo or MP4 attachment, or a text card if there is no media. This includes scheduled posts. Check the story separately if it fails. Do not republish the wall post. Personal pages and standalone stories are excluded.
+
+Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
+
+[All 117 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.

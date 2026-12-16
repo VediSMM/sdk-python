@@ -57,6 +57,14 @@ VkPhotoLayout = Literal["carousel", "grid"]
 _NullableLink = Optional[str]  # Evaluated by typing.get_type_hints on Python 3.9.
 
 
+class VkPhotoCrop(TypedDict):
+    media_id: int
+    x: int
+    y: int
+    width: int
+    height: int
+
+
 class _PostFields(TypedDict, total=False):
     content: str
     link: _NullableLink
@@ -64,6 +72,9 @@ class _PostFields(TypedDict, total=False):
     group_ids: list[int]
     media_ids: list[int]
     vk_photo_layout: VkPhotoLayout
+    vk_story: bool
+    vk_photo_crops: list[VkPhotoCrop]
+    comments_disabled_for: list[Literal["vk", "ok"]]
     content_overrides: dict[str, str]
     append_signature: bool
     first_comment: str

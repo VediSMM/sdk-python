@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "contract_version": "1.9.0",
-  "contract_sha256": "a55c63465d4fbaa18432c188ee9d64e99e82217df4e209b05216a00f736afb85",
-  "operation_count": 112,
+  "contract_version": "1.12.0",
+  "contract_sha256": "e69c628b1ed234a197bb16e8bbb288f37734e7b692c4ddc8f86659e23f3db335",
+  "operation_count": 117,
   "operations": [
     {
       "operation_id": "archiveProject",
@@ -990,6 +990,53 @@
       ]
     },
     {
+      "operation_id": "getMobileActivity",
+      "method": "get",
+      "path": "/mobile/activity",
+      "tag": "Mobile",
+      "authenticated": true,
+      "scopes": [
+        "analytics:read",
+        "tracking:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "422",
+        "429",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated"
+      ]
+    },
+    {
+      "operation_id": "getMobileThread",
+      "method": "get",
+      "path": "/mobile/comments/{id}",
+      "tag": "Mobile",
+      "authenticated": true,
+      "scopes": [
+        "posts:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "422",
+        "429",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated"
+      ]
+    },
+    {
       "operation_id": "getNetwork",
       "method": "get",
       "path": "/networks/{key}",
@@ -1403,6 +1450,29 @@
       ]
     },
     {
+      "operation_id": "listAnalyticsVkPosts",
+      "method": "get",
+      "path": "/analytics/vk-posts",
+      "tag": "Analytics",
+      "authenticated": true,
+      "scopes": [
+        "analytics:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "422",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated",
+        "cursor_pagination"
+      ]
+    },
+    {
       "operation_id": "listAuditEvents",
       "method": "get",
       "path": "/audit-events",
@@ -1510,6 +1580,30 @@
         "401",
         "403",
         "422",
+        "500"
+      ],
+      "capabilities": [
+        "authenticated",
+        "cursor_pagination"
+      ]
+    },
+    {
+      "operation_id": "listMobileComments",
+      "method": "get",
+      "path": "/mobile/comments",
+      "tag": "Mobile",
+      "authenticated": true,
+      "scopes": [
+        "posts:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "401",
+        "403",
+        "404",
+        "422",
+        "429",
         "500"
       ],
       "capabilities": [
@@ -2174,6 +2268,39 @@
       ],
       "capabilities": [
         "service_unavailable"
+      ]
+    },
+    {
+      "operation_id": "respondMobileThread",
+      "method": "post",
+      "path": "/mobile/comments/{id}",
+      "tag": "Mobile",
+      "authenticated": true,
+      "scopes": [
+        "posts:publish",
+        "posts:read"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "200",
+        "202",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500"
+      ],
+      "capabilities": [
+        "async_job",
+        "authenticated",
+        "idempotency_key"
       ]
     },
     {
