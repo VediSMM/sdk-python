@@ -20,7 +20,9 @@ def test_vk_photo_layout_is_optional_on_all_request_models() -> None:
     assert get_args(VkPhotoLayout) == ("carousel", "grid")
     for model in (PostConstraintRequest, PostCreateRequest, PostUpdateRequest, PluginDraftRequest):
         assert get_type_hints(model)["vk_story"] is bool
+        assert get_type_hints(model)["vk_message_button"] is bool
         assert "vk_story" in model.__optional_keys__
+        assert "vk_message_button" in model.__optional_keys__
         assert get_type_hints(model)["vk_photo_layout"] == VkPhotoLayout
         assert "vk_photo_layout" in model.__optional_keys__
     assert PluginDraftRequest.__required_keys__ == frozenset({"project_id"})
@@ -37,6 +39,7 @@ def test_vk_photo_layout_is_sent_at_top_level_and_omitted_on_unrelated_patch() -
         "account_ids": [2],
         "media_ids": [31, 32],
         "vk_story": True,
+        "vk_message_button": True,
         "vk_photo_layout": "grid",
     }
     draft: PostCreateRequest = {
@@ -44,9 +47,14 @@ def test_vk_photo_layout_is_sent_at_top_level_and_omitted_on_unrelated_patch() -
         "account_ids": [2],
         "media_ids": [31, 32],
         "vk_story": True,
+        "vk_message_button": True,
         "vk_photo_layout": "grid",
     }
-    patch: PostUpdateRequest = {"vk_photo_layout": "carousel", "vk_story": False}
+    patch: PostUpdateRequest = {
+        "vk_photo_layout": "carousel",
+        "vk_story": False,
+        "vk_message_button": False,
+    }
     with httpx.Client(transport=httpx.MockTransport(handler)) as client:
         sdk = VediSMM(access_token="token", client=client)
         sdk.posts.check_post_constraints(json=photos)
@@ -58,7 +66,11 @@ def test_vk_photo_layout_is_sent_at_top_level_and_omitted_on_unrelated_patch() -
         ("POST", "/api/v1/posts/constraints", photos),
         ("POST", "/api/v1/posts", draft),
         ("PATCH", "/api/v1/posts/7", {"title": "New"}),
-        ("PATCH", "/api/v1/posts/7", {"vk_photo_layout": "carousel", "vk_story": False}),
+        (
+            "PATCH",
+            "/api/v1/posts/7",
+            {"vk_photo_layout": "carousel", "vk_story": False, "vk_message_button": False},
+        ),
     ]
 
 
@@ -76,6 +88,7 @@ async def test_plugin_preflight_reads_layout_from_the_saved_draft() -> None:
         "account_ids": [2],
         "media_ids": [31, 32],
         "vk_story": True,
+        "vk_message_button": True,
         "vk_photo_layout": "grid",
     }
     async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:

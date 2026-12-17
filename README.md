@@ -7,14 +7,14 @@ Official typed Python SDK for all 117 operations of the user-facing VediSMM API 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.7.0` (pre-1.0)
+- package version `0.8.0` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.7.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.8.0"
 ```
 
 ## Quick start
@@ -125,3 +125,7 @@ After each successful community wall post, a separate story links to that post. 
 Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
 
 [All 117 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
+
+## VK community message button
+
+Send `"vk_message_button": true` at the top level of a constraint check or draft request. Connect a community via VK ID, enable its messages and attach 1–10 photos without video. The button opens the chat of the publishing community. Check `options.vk_message_button` in the post response and `vk_message_button` at preflight. Omit the field on PATCH to keep the choice or send `false` to disable it. Obtain fresh approval after changes.
