@@ -73,6 +73,7 @@ class _PostFields(TypedDict, total=False):
     media_ids: list[int]
     vk_photo_layout: VkPhotoLayout
     vk_story: bool
+    vk_message_button: bool
     vk_photo_crops: list[VkPhotoCrop]
     comments_disabled_for: list[Literal["vk", "ok"]]
     content_overrides: dict[str, str]

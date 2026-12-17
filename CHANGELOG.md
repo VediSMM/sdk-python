@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.0] - 2026-12-17
+
+- Support the opt-in VK community message button via `vk_message_button` in OpenAPI 1.13.0.
+
 ## [0.7.0] - 2026-12-16
 
 - Support optional linked VK community stories, comment controls and carousel photo crops.
