@@ -53,6 +53,7 @@ def test_sync_builds_encoded_url_and_applies_bearer_auth_last() -> None:
     )
     assert request.headers["authorization"] == "Bearer secret-token"
     assert request.headers["x-api-token"] == "secret-token"
+    assert request.headers["x-vedismm-client"] == "sdk-python"
     assert request.headers["accept-encoding"] == "identity"
     assert request.headers["x-trace"] == "trace"
     assert result.request_id == "req_1"
