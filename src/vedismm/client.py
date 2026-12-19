@@ -199,6 +199,7 @@ def _safe_headers(
     if token is not None:
         headers["authorization"] = f"Bearer {token}"
         headers["x-api-token"] = token
+        headers.setdefault("x-vedismm-client", "sdk-python")
     if idempotency_key is not None:
         if not idempotency_key or "\r" in idempotency_key or "\n" in idempotency_key:
             raise ConfigurationError("idempotency_key is empty or invalid")

@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.8.1] - 2026-12-19
+
+- The SDK identifies itself in authenticated requests. The operations manifest now matches OpenAPI 1.15.0.
+
 ## [0.8.0] - 2026-12-17
 
 - Support the opt-in VK community message button via `vk_message_button` in OpenAPI 1.13.0.
