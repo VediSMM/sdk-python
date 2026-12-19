@@ -7,14 +7,14 @@ Official typed Python SDK for all 117 operations of the user-facing VediSMM API 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.8.0` (pre-1.0)
+- package version `0.8.1` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.8.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.8.1"
 ```
 
 ## Quick start
@@ -129,3 +129,7 @@ Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected net
 ## VK community message button
 
 Send `"vk_message_button": true` at the top level of a constraint check or draft request. Connect a community via VK ID, enable its messages and attach 1–10 photos without video. The button opens the chat of the publishing community. Check `options.vk_message_button` in the post response and `vk_message_button` at preflight. Omit the field on PATCH to keep the choice or send `false` to disable it. Obtain fresh approval after changes.
+
+## Request limits
+
+Authenticated requests send `sdk-python` in `X-VediSMM-Client`. API, MCP, SDK and plugin requests share a per-user quota. On HTTP 429, wait for the number of seconds in `Retry-After`. Check usage in the [dashboard](https://vedismm.ru/app/api).
