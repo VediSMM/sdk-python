@@ -187,6 +187,7 @@ SERVICE_OPERATIONS = MappingProxyType(
         "analytics": _frozen(
             {
                 "get_analytics_audience": "getAnalyticsAudience",
+                "get_analytics_audience_report": "getAnalyticsAudienceReport",
                 "get_analytics_networks": "getAnalyticsNetworks",
                 "get_analytics_summary": "getAnalyticsSummary",
                 "get_analytics_timeseries": "getAnalyticsTimeseries",

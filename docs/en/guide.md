@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.8.1` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.9.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.8.1"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.0"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -40,7 +40,7 @@ The production base URL is `https://vedismm.ru/api/v1`. A custom base URL must u
 
 ## Named services and call arguments
 
-All 117 operations are exposed through 23 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
+All 118 operations are exposed through 23 services. Method names are stable snake_case translations of the canonical operation IDs. For example:
 
 ```python
 created = sdk.posts.create_post_draft(
@@ -287,8 +287,12 @@ After each successful community wall post, a separate story links to that post. 
 
 Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
 
-[All 117 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
+[All 118 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
 
 ## VK community message button
 
 Send `"vk_message_button": true` at the top level of a constraint check or draft request. Connect a community via VK ID, enable its messages and attach 1–10 photos without video. The button opens the chat of the publishing community. Check `options.vk_message_button` in the post response and `vk_message_button` at preflight. Omit the field on PATCH to keep the choice or send `false` to disable it. Obtain fresh approval after changes.
+
+## Audience report
+
+Use `get_analytics_audience_report` under analytics with `analytics:read`. Example request `GET /api/v1/analytics/audience-report?days=30&limit=20&page=1`. Optionally filter by `network` and `account_id`. Read today's UTC totals from `data.overview` and `groups`, latest account readings from `rows` and 7, 30 or 90 days of history including both boundaries from `series`. While `has_more` is true, increment `page` for more accounts. Never sum page summaries. `null` means unavailable. Changes over 1, 7 and 30 days compare objects measured on both dates.

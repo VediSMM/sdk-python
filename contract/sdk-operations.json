@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "contract_version": "1.15.0",
-  "contract_sha256": "996827ebe5931cfd03332679b1896c76708554be58fe6b158920c53ba9ee9963",
-  "operation_count": 117,
+  "contract_version": "1.16.0",
+  "contract_sha256": "055b1d0b9f4b8614c582684f49efd04224c3d51b30857bd6077a79980d4724fc",
+  "operation_count": 118,
   "operations": [
     {
       "operation_id": "archiveProject",
@@ -858,6 +858,30 @@
       "operation_id": "getAnalyticsAudience",
       "method": "get",
       "path": "/analytics/audience",
+      "tag": "Analytics",
+      "authenticated": true,
+      "scopes": [
+        "analytics:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "401",
+        "403",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "service_unavailable"
+      ]
+    },
+    {
+      "operation_id": "getAnalyticsAudienceReport",
+      "method": "get",
+      "path": "/analytics/audience-report",
       "tag": "Analytics",
       "authenticated": true,
       "scopes": [
