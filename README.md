@@ -2,7 +2,7 @@
 
 [Русская версия](README.ru.md) · [API documentation](https://vedismm.ru/docs/api) · [Detailed guide](docs/en/guide.md)
 
-Official typed Python SDK for all 118 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
+Official typed Python SDK for all 119 operations of the user-facing VediSMM API v1. It provides synchronous and asynchronous clients, named domain services, immutable tracking links, click analytics, cursor pagination, publication-job waiting, media streaming, idempotency helpers, and constant-time webhook verification.
 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
@@ -46,7 +46,7 @@ Public operations such as `sdk.system.ping()` work without a token. The SDK reso
 
 ## Complete API surface
 
-The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 118/118 coverage.
+The services are `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics`, and `webhooks`. Every canonical API operation belongs to exactly one named snake_case method; CI enforces exact 119/119 coverage.
 
 All service methods accept the transport arguments they need: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match`, and `timeout`. The low-level `call(operation_id, ...)` method remains available for generic tooling.
 
@@ -124,7 +124,7 @@ After each successful community wall post, a separate story links to that post. 
 
 Use `comments_disabled_for` with `["vk","ok"]` to close comments on selected networks. Omit the first comment there. For a VK carousel, `vk_photo_crops` takes one rectangle per selected photo, for example `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Coordinates start at the top left, in ten-thousandths of each original dimension. Send [] on PATCH to reset either list.
 
-[All 118 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
+[All 119 operations, parameters, permissions and responses](https://vedismm.ru/docs/api) include VK post analytics and mobile activity, comments, thread details and replies.
 
 ## VK community message button
 
@@ -137,3 +137,5 @@ Authenticated requests send `sdk-python` in `X-VediSMM-Client`. API, MCP, SDK an
 ## Audience report
 
 Use `get_analytics_audience_report` under analytics with `analytics:read`. Example request `GET /api/v1/analytics/audience-report?days=30&limit=20&page=1`. Optionally filter by `network` and `account_id`. Read today's UTC totals from `data.overview` and `groups`, latest account readings from `rows` and 7, 30 or 90 days of history including both boundaries from `series`. While `has_more` is true, increment `page` for more accounts. Never sum page summaries. `null` means unavailable. Changes over 1, 7 and 30 days compare objects measured on both dates.
+
+Use `/analytics/audience-report` for integrations. The `/mobile/audience` endpoint requires a mobile app session.

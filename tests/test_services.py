@@ -13,8 +13,8 @@ def test_assigns_every_operation_to_exactly_one_snake_case_service_method() -> N
     owned = [operation for methods in SERVICE_OPERATIONS.values() for operation in methods.values()]
     method_names = [name for methods in SERVICE_OPERATIONS.values() for name in methods]
 
-    assert len(owned) == 118
-    assert len(set(owned)) == 118
+    assert len(owned) == 119
+    assert len(set(owned)) == 119
     assert sorted(owned) == sorted(OPERATIONS)
     assert all(name == name.lower() and name.replace("_", "").isalnum() for name in method_names)
 

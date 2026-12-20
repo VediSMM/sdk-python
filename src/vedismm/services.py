@@ -179,6 +179,7 @@ SERVICE_OPERATIONS = MappingProxyType(
         "mobile": _frozen(
             {
                 "get_mobile_activity": "getMobileActivity",
+                "get_mobile_audience": "getMobileAudience",
                 "get_mobile_thread": "getMobileThread",
                 "list_mobile_comments": "listMobileComments",
                 "respond_mobile_thread": "respondMobileThread",

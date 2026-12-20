@@ -2,7 +2,7 @@
 
 ## [0.9.0] - 2026-12-20
 
-- Add get_analytics_audience_report for per-network and per-account audience totals, changes and history (analytics:read, OpenAPI 1.16.0).
+- Add get_analytics_audience_report for per-network and per-account audience totals, changes and history (analytics:read, OpenAPI 1.17.0).
 
 ## [0.8.1] - 2026-12-19
 
