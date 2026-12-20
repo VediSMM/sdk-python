@@ -2,19 +2,19 @@
 
 [English](README.md) · [Документация API](https://vedismm.ru/docs/api) · [Подробное руководство](docs/ru/guide.md)
 
-Официальный типизированный Python SDK для всех 117 пользовательских операций VediSMM API v1. В комплекте синхронный и нативный асинхронный клиенты, неизменяемые трекинговые ссылки, аналитика кликов, cursor-пагинация, ожидание задач публикации, потоковая загрузка медиа, идемпотентность и безопасная проверка webhook-подписей.
+Официальный типизированный Python SDK для всех 118 пользовательских операций VediSMM API v1. В комплекте синхронный и нативный асинхронный клиенты, неизменяемые трекинговые ссылки, аналитика кликов, cursor-пагинация, ожидание задач публикации, потоковая загрузка медиа, идемпотентность и безопасная проверка webhook-подписей.
 
 - Python 3.9–3.13
 - sync и native async на базе `httpx`
 - административных методов нет
-- версия пакета `0.8.1` (до 1.0)
+- версия пакета `0.9.0` (до 1.0)
 
 ## Установка
 
 Первый релиз распространяется из неизменяемого GitHub-тега; публикация в реестр пакетов пока намеренно не выполняется:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.8.1"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.0"
 ```
 
 ## Быстрый старт
@@ -46,7 +46,7 @@ async with AsyncVediSMM(access_token=os.environ["VEDISMM_TOKEN"]) as sdk:
 
 ## Полный интерфейс API
 
-Доступны сервисы `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics` и `webhooks`. Каждая операция API принадлежит ровно одному именованному snake_case-методу; CI проверяет точное покрытие 117/117.
+Доступны сервисы `system`, `auth`, `profile`, `sessions`, `audit`, `personal_tokens`, `preferences`, `networks`, `connections`, `accounts`, `groups`, `media`, `posts`, `jobs`, `calendar`, `projects`, `plugin_publications`, `analytics`, `tracking_links`, `tracking_analytics` и `webhooks`. Каждая операция API принадлежит ровно одному именованному snake_case-методу; CI проверяет точное покрытие 118/118.
 
 Методы принимают нужные транспортные параметры: `path`, `query`, `json`, `content`, `files`, `headers`, `idempotency_key`, `if_match` и `timeout`. Для универсальных интеграций доступен низкоуровневый `call(operation_id, ...)`.
 
@@ -124,7 +124,7 @@ MIT. См. [LICENSE](LICENSE).
 
 Передайте `comments_disabled_for` со значением `["vk","ok"]`, чтобы закрыть комментарии в выбранных сетях. Не добавляйте туда первый комментарий. В карусели ВК задайте по одному кадру на выбранное фото в `vk_photo_crops`, например `[{"media_id":31,"x":0,"y":0,"width":10000,"height":8000}]`. Координаты отсчитываются от левого верхнего угла в десятитысячных долях ширины и высоты исходника. Для сброса любого из списков передайте [] в PATCH.
 
-[Справочник всех 117 методов с параметрами, правами и ответами](https://vedismm.ru/docs/api) включает аналитику записей ВК, мобильную активность, список комментариев, просмотр ветки и ответ.
+[Справочник всех 118 методов с параметрами, правами и ответами](https://vedismm.ru/docs/api) включает аналитику записей ВК, мобильную активность, список комментариев, просмотр ветки и ответ.
 
 ## Кнопка под фото ВКонтакте
 
@@ -133,3 +133,7 @@ MIT. См. [LICENSE](LICENSE).
 ## Лимиты запросов
 
 В заголовке `X-VediSMM-Client` передаётся метка `sdk-python`. API, MCP, SDK и плагины одного владельца используют общий лимит. При HTTP 429 дождитесь окончания паузы из `Retry-After` в секундах. Текущий расход виден в [кабинете](https://vedismm.ru/app/api).
+
+## Аудитория
+
+Метод `get_analytics_audience_report` в разделе аналитики вызывает `GET /api/v1/analytics/audience-report?days=30&limit=20&page=1` с правом `analytics:read`. Можно указать `network` и `account_id`. В `data.overview` и `groups` — итоги за сегодня по UTC, в `rows` — аккаунты и последние замеры, в `series` — история за 7, 30 или 90 дней с обеими границами. При `has_more=true` запросите следующую страницу аккаунтов. Не складывайте сводки страниц. `null` означает отсутствие замера. Изменения за 1, 7 и 30 дней учитывают только объекты с замерами на обе даты.

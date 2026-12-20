@@ -16,10 +16,10 @@ def render() -> str:
     manifest = json.loads(SOURCE.read_text(encoding="utf-8"))
     if (
         manifest["schema_version"] != "1.0.0"
-        or manifest["contract_version"] != "1.15.0"
+        or manifest["contract_version"] != "1.16.0"
         or manifest["contract_sha256"]
-        != "996827ebe5931cfd03332679b1896c76708554be58fe6b158920c53ba9ee9963"
-        or manifest["operation_count"] != 117
+        != "055b1d0b9f4b8614c582684f49efd04224c3d51b30857bd6077a79980d4724fc"
+        or manifest["operation_count"] != 118
     ):
         raise RuntimeError("unsupported SDK operation manifest")
     operations = sorted(manifest["operations"], key=lambda item: item["operation_id"])
