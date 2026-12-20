@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "contract_version": "1.16.0",
-  "contract_sha256": "055b1d0b9f4b8614c582684f49efd04224c3d51b30857bd6077a79980d4724fc",
-  "operation_count": 118,
+  "contract_version": "1.17.0",
+  "contract_sha256": "12bb6045add55a9cd3fc667c88ab9b6b35ed515f898fb8a56d218ee23ded9724",
+  "operation_count": 119,
   "operations": [
     {
       "operation_id": "archiveProject",
@@ -1137,6 +1137,30 @@
         "401",
         "403",
         "404",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "service_unavailable"
+      ]
+    },
+    {
+      "operation_id": "getMobileAudience",
+      "method": "get",
+      "path": "/mobile/audience",
+      "tag": "Mobile",
+      "authenticated": true,
+      "scopes": [
+        "analytics:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "401",
+        "403",
         "422",
         "429",
         "500",
