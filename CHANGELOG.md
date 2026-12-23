@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.1] - 2026-12-23
+
+- Sync OpenAPI 1.17.1 and document VK community key verification, scoped drafts and workspace rate limits.
+
 ## [0.9.0] - 2026-12-20
 
 - Add get_analytics_audience_report for per-network and per-account audience totals, changes and history (analytics:read, OpenAPI 1.17.0).

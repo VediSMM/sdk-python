@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.9.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.9.1` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.1"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -298,3 +298,17 @@ Send `"vk_message_button": true` at the top level of a constraint check or draft
 Use `get_analytics_audience_report` under analytics with `analytics:read`. Example request `GET /api/v1/analytics/audience-report?days=30&limit=20&page=1`. Optionally filter by `network` and `account_id`. Read today's UTC totals from `data.overview` and `groups`, latest account readings from `rows` and 7, 30 or 90 days of history including both boundaries from `series`. While `has_more` is true, increment `page` for more accounts. Never sum page summaries. `null` means unavailable. Changes over 1, 7 and 30 days compare objects measured on both dates.
 
 Use `/analytics/audience-report` for integrations. The `/mobile/audience` endpoint requires a mobile app session.
+
+<!-- vedismm:begin -->
+## Connecting VK and limiting access to one community
+
+For `start_account_connection` use `accounts:write`, a new `Idempotency-Key` and `{"network":"vk","mode":"manual","credentials":{"access_token":"<community key>","community":"club123"}}`. VediSMM verifies ownership and wall permission. Omit `community` to infer the owner from the key. Use VK ID for video.
+
+To restrict an integration, pass the VediSMM connection ID from `list_accounts` as `vk_account_id` in `create_personal_token`. With this token send `{"account_ids":[42],"content":"Draft"}` to `create_post_draft`. Replace 42 with your connection ID. For HTTP 403 `community_token_restricted`, check the destination and use only files uploaded with this token. [Verify without publishing](https://vedismm.ru/docs/api#vk-community-token)
+
+All integrations in a workspace share 120 requests per minute and 3000 per hour. On HTTP 429, wait for `Retry-After`.
+
+## Threads
+
+When Threads is available, use OAuth. Read `token_expires_at` and `recommended_action` from `list_accounts`. For `reconnect`, ask the owner to sign in again. Check the job and the individual target for publication confirmation. A container ID alone cannot confirm success. If the outcome is unknown, check the profile before retrying.
+<!-- vedismm:end -->
