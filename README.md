@@ -7,14 +7,14 @@ Official typed Python SDK for all 119 operations of the user-facing VediSMM API 
 - Python 3.9–3.13
 - sync and native async transports powered by `httpx`
 - no administrative API surface
-- package version `0.9.0` (pre-1.0)
+- package version `0.9.1` (pre-1.0)
 
 ## Installation
 
 The first release is distributed from an immutable GitHub tag while the package registry remains intentionally unused:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.1"
 ```
 
 ## Quick start

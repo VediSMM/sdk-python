@@ -1,13 +1,13 @@
 # Руководство по VediSMM Python SDK
 
-Руководство относится к официальному пакету `vedismm` версии `0.9.0` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
+Руководство относится к официальному пакету `vedismm` версии `0.9.1` и пользовательскому API v1. Канонические схемы запросов и ответов опубликованы в [документации API](https://vedismm.ru/docs/api).
 
 ## Установка
 
 Используйте Python 3.9–3.13 и неизменяемый тег:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.0"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.1"
 ```
 
 В приложениях фиксируйте тег, а не подвижную ветку.
@@ -293,3 +293,17 @@ valid = verify_webhook_signature(
 Метод `get_analytics_audience_report` в разделе аналитики вызывает `GET /api/v1/analytics/audience-report?days=30&limit=20&page=1` с правом `analytics:read`. Можно указать `network` и `account_id`. В `data.overview` и `groups` — итоги за сегодня по UTC, в `rows` — аккаунты и последние замеры, в `series` — история за 7, 30 или 90 дней с обеими границами. При `has_more=true` запросите следующую страницу аккаунтов. Не складывайте сводки страниц. `null` означает отсутствие замера. Изменения за 1, 7 и 30 дней учитывают только объекты с замерами на обе даты.
 
 Для пользовательских интеграций выбирайте `/analytics/audience-report`. Маршрут `/mobile/audience` предназначен для сессии мобильного приложения.
+
+<!-- vedismm:begin -->
+## Подключение ВК и доступ к одному сообществу
+
+Для ручного подключения через `start_account_connection` используйте право `accounts:write`, новый `Idempotency-Key` и тело `{"network":"vk","mode":"manual","credentials":{"access_token":"<ключ сообщества>","community":"club123"}}`. Сервер проверяет владельца ключа и доступ к стене. Без поля `community` сервер определяет адресата по ключу. Для видео используйте VK ID.
+
+Для приложения, которому нужно одно сообщество, создайте отдельный токен ВедиSMM. В `create_personal_token` передайте `vk_account_id` из `list_accounts`. Это ID подключения ВедиSMM. Пример тела запроса для `create_post_draft` с таким токеном — `{"account_ids":[42],"content":"Черновик"}`. Замените 42 на свой ID. При 403 `community_token_restricted` проверьте адресата и принадлежность файлов этому токену. [Проверка без публикации](https://vedismm.ru/docs/api#vk-community-token)
+
+Лимит кабинета для всех интеграций составляет 120 запросов в минуту и 3000 в час. При HTTP 429 дождитесь срока из `Retry-After`.
+
+## Threads
+
+Если доступно подключение Threads, используйте OAuth. Через `list_accounts` проверьте `token_expires_at` и `recommended_action`. При `reconnect` попросите владельца войти заново. Проверьте результат задания и конкретного адресата. ID контейнера ещё не подтверждает публикацию. Если результат неизвестен, сверьте профиль перед повтором.
+<!-- vedismm:end -->
