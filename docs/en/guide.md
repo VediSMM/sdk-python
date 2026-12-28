@@ -1,13 +1,13 @@
 # VediSMM Python SDK guide
 
-This guide covers the official `vedismm` package version `0.9.1` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
+This guide covers the official `vedismm` package version `0.10.0` and the user-facing API v1. The canonical request and response schemas are published in the [API documentation](https://vedismm.ru/docs/api).
 
 ## Installation
 
 Use Python 3.9–3.13 and install the immutable source tag:
 
 ```bash
-python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.9.1"
+python -m pip install "vedismm @ git+https://github.com/VediSMM/sdk-python.git@v0.10.0"
 ```
 
 Pin the tag in applications. Do not install from a moving branch.
@@ -300,6 +300,10 @@ Use `get_analytics_audience_report` under analytics with `analytics:read`. Examp
 Use `/analytics/audience-report` for integrations. The `/mobile/audience` endpoint requires a mobile app session.
 
 <!-- vedismm:begin -->
+## Agency client sites
+
+Ask the owner to enable ChatGPT and API under agency access. In the agency client list choose Site token. Use it as the server-side Bearer token for this site only. Isolate configuration per client. Check destinations and start with a draft. Reset stored destination, project and post IDs when switching clients. Stop queued retries after revocation and obtain a new token after renewed consent. Never send credentials to chat or browser code.
+
 ## Connecting VK and limiting access to one community
 
 For `start_account_connection` use `accounts:write`, a new `Idempotency-Key` and `{"network":"vk","mode":"manual","credentials":{"access_token":"<community key>","community":"club123"}}`. VediSMM verifies ownership and wall permission. Omit `community` to infer the owner from the key. Use VK ID for video.
