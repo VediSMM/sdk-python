@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "contract_version": "1.18.0",
-  "contract_sha256": "75931a4ec965531ce1c31e5870fa7258b7828af066a5f7b2dd5e847f95c453c0",
+  "contract_version": "1.19.0",
+  "contract_sha256": "98c34d9eb8cb976622174f35b2f71ce43f891ccc4463d8a86d3676e234847db9",
   "operation_count": 119,
   "operations": [
     {
