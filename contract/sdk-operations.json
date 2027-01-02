@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
-  "contract_version": "1.18.0",
-  "contract_sha256": "75931a4ec965531ce1c31e5870fa7258b7828af066a5f7b2dd5e847f95c453c0",
-  "operation_count": 119,
+  "contract_version": "1.20.0",
+  "contract_sha256": "1bc1a3bc9b419509a78feac30e177260600c4b70338ca84c14ffeccb5a47ed28",
+  "operation_count": 126,
   "operations": [
     {
       "operation_id": "archiveProject",
@@ -460,6 +460,39 @@
       ]
     },
     {
+      "operation_id": "createRssSource",
+      "method": "post",
+      "path": "/rss/sources",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:publish",
+        "posts:write"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "201",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "idempotency_key",
+        "service_unavailable"
+      ]
+    },
+    {
       "operation_id": "createTrackingLink",
       "method": "post",
       "path": "/tracking-links",
@@ -691,6 +724,39 @@
       ],
       "capabilities": [
         "async_job",
+        "authenticated",
+        "idempotency_key",
+        "service_unavailable"
+      ]
+    },
+    {
+      "operation_id": "deleteRssSource",
+      "method": "delete",
+      "path": "/rss/sources/{id}",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:publish",
+        "posts:write"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
         "authenticated",
         "idempotency_key",
         "service_unavailable"
@@ -1334,6 +1400,35 @@
       ]
     },
     {
+      "operation_id": "getRssSource",
+      "method": "get",
+      "path": "/rss/sources/{id}",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "service_unavailable"
+      ]
+    },
+    {
       "operation_id": "getSession",
       "method": "get",
       "path": "/sessions/{id}",
@@ -1959,6 +2054,35 @@
       ]
     },
     {
+      "operation_id": "listRssSources",
+      "method": "get",
+      "path": "/rss/sources",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:read"
+      ],
+      "request_content_types": [],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "service_unavailable"
+      ]
+    },
+    {
       "operation_id": "listSessions",
       "method": "get",
       "path": "/sessions",
@@ -2210,6 +2334,39 @@
       ]
     },
     {
+      "operation_id": "pauseRssSource",
+      "method": "post",
+      "path": "/rss/sources/{id}/pause",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:publish",
+        "posts:write"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "idempotency_key",
+        "service_unavailable"
+      ]
+    },
+    {
       "operation_id": "ping",
       "method": "get",
       "path": "/ping",
@@ -2271,6 +2428,37 @@
         "400",
         "401",
         "403",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "service_unavailable"
+      ]
+    },
+    {
+      "operation_id": "previewRssSource",
+      "method": "post",
+      "path": "/rss/preview",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:read"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
         "413",
         "415",
         "422",
@@ -3138,6 +3326,39 @@
         "authenticated",
         "etag_response",
         "optimistic_concurrency",
+        "service_unavailable"
+      ]
+    },
+    {
+      "operation_id": "updateRssSource",
+      "method": "put",
+      "path": "/rss/sources/{id}",
+      "tag": "Calendar",
+      "authenticated": true,
+      "scopes": [
+        "posts:publish",
+        "posts:write"
+      ],
+      "request_content_types": [
+        "application/json"
+      ],
+      "response_statuses": [
+        "200",
+        "400",
+        "401",
+        "403",
+        "404",
+        "409",
+        "413",
+        "415",
+        "422",
+        "429",
+        "500",
+        "503"
+      ],
+      "capabilities": [
+        "authenticated",
+        "idempotency_key",
         "service_unavailable"
       ]
     },

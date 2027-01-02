@@ -14,17 +14,17 @@ def test_publishes_every_canonical_operation_and_no_admin_operation() -> None:
     manifest = json.loads(raw)
     expected = sorted(operation["operation_id"] for operation in manifest["operations"])
 
-    assert manifest["contract_version"] == "1.18.0"
+    assert manifest["contract_version"] == "1.20.0"
     assert (
         manifest["contract_sha256"]
-        == "75931a4ec965531ce1c31e5870fa7258b7828af066a5f7b2dd5e847f95c453c0"
+        == "1bc1a3bc9b419509a78feac30e177260600c4b70338ca84c14ffeccb5a47ed28"
     )
-    assert manifest["operation_count"] == 119
-    assert len(OPERATIONS) == 119
+    assert manifest["operation_count"] == 126
+    assert len(OPERATIONS) == 126
     assert sorted(OPERATIONS) == expected
     assert all(not operation.path.startswith("/admin") for operation in OPERATIONS.values())
     assert hashlib.sha256(raw).hexdigest() == (
-        "ac6d216a2a5e48b6120e6469e812bd152aee68c9b8b8822fdfa549480317c919"
+        "583fc0fdc2ee2a3da26ebdd6caa89389a51a8e3a561abfc2bda8890ea667a85c"
     )
 
 

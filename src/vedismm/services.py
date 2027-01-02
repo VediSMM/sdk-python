@@ -154,6 +154,13 @@ SERVICE_OPERATIONS = MappingProxyType(
             {
                 "list_calendar_events": "listCalendarEvents",
                 "commit_calendar_import": "commitCalendarImport",
+                "update_rss_source": "updateRssSource",
+                "preview_rss_source": "previewRssSource",
+                "pause_rss_source": "pauseRssSource",
+                "list_rss_sources": "listRssSources",
+                "get_rss_source": "getRssSource",
+                "delete_rss_source": "deleteRssSource",
+                "create_rss_source": "createRssSource",
                 "get_calendar_readiness": "getCalendarReadiness",
                 "preview_calendar_import": "previewCalendarImport",
             }
