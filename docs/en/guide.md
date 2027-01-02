@@ -300,6 +300,10 @@ Use `get_analytics_audience_report` under analytics with `analytics:read`. Examp
 Use `/analytics/audience-report` for integrations. The `/mobile/audience` endpoint requires a mobile app session.
 
 <!-- vedismm:begin -->
+## Read-only analytics for one VK community
+
+Use an owner session with `create_personal_token`. Pass `vk_account_id` from `list_accounts` and only `analytics:read` in `scopes`. The token permits `getAnalyticsAudienceReport` and `listAnalyticsVkPosts` for that connection only. Omit `account_id` and `group_id`. Use a separate publishing token. [REST examples](https://vedismm.ru/docs/api#vk-analytics-token)
+
 ## Agency client sites
 
 Ask the owner to enable ChatGPT and API under agency access. In the agency client list choose Site token. Use it as the server-side Bearer token for this site only. Isolate configuration per client. Check destinations and start with a draft. Reset stored destination, project and post IDs when switching clients. Stop queued retries after revocation and obtain a new token after renewed consent. Never send credentials to chat or browser code.
